@@ -268,7 +268,13 @@ const subtitle = subtitles[subtitleIndex] ?? {
         <CinematicStage
           frame={localFrame}
           durationFrames={sceneFrames}
-          cameraMove={isCameraMove(scene.cameraMove) ? scene.cameraMove : "dolly-in"}
+          cameraMove={
+            isElectricalTopic
+              ? "static"
+              : isCameraMove(scene.cameraMove)
+                ? scene.cameraMove
+                : "dolly-in"
+          }
           intensity={
             typeof scene.cameraIntensity === "number"
               ? scene.cameraIntensity
