@@ -1,0 +1,207 @@
+{
+  "title": "半导体中的电子与空穴运动",
+  "titleEn": "Electrons and Holes Movement in Semiconductors",
+  "topic": "半导体中的电子与空穴运动",
+  "description": "本视频将解释半导体中的电子和空穴是如何运动的，包括它们的性质和相互作用。",
+  "durationSec": 50,
+  "width": 1080,
+  "height": 1920,
+  "scenes": [
+    {
+      "id": 1,
+      "durationSec": 8,
+      "animationType": "concept",
+      "cameraMove": "dolly-in",
+      "cameraIntensity": 0.7,
+      "cameraFocus": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "headingZh": "半导体的基本概念",
+      "headingEn": "Basic Concepts of Semiconductors",
+      "narrationZh": "半导体是一种介于导体和绝缘体之间的材料，它们的导电性能取决于温度和掺杂程度。",
+      "narrationEn": "Semiconductors are materials that lie between conductors and insulators, and their conductivity depends on temperature and doping levels.",
+      "subtitles": [
+        {
+          "zh": "半导体是一种介于导体和绝缘体之间的材料",
+          "en": "Semiconductors are materials that lie between conductors and insulators"
+        },
+        {
+          "zh": "它们的导电性能取决于温度和掺杂程度",
+          "en": "Their conductivity depends on temperature and doping levels"
+        }
+      ],
+      "visualDescription": "展示一个半导体材料的微观结构，包括导体、绝缘体和半导体的示意图。在镜头推进中，展示半导体材料中的原子结构，以及电子和空穴的运动路径。",
+      "keyElements": [
+        "半导体",
+        "导体",
+        "绝缘体",
+        "温度",
+        "掺杂"
+      ]
+    },
+    {
+      "id": 2,
+      "durationSec": 8,
+      "animationType": "diagram",
+      "cameraMove": "tracking",
+      "cameraIntensity": 0.5,
+      "cameraFocus": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "headingZh": "电子和空穴的运动",
+      "headingEn": "Movement of Electrons and Holes",
+      "narrationZh": "在半导体中，电子和空穴是两种基本的载流子，它们在材料中移动。",
+      "narrationEn": "In semiconductors, electrons and holes are two basic carriers that move through the material.",
+      "subtitles": [
+        {
+          "zh": "在半导体中，电子和空穴是两种基本的载流子",
+          "en": "In semiconductors, electrons and holes are two basic carriers"
+        },
+        {
+          "zh": "它们在材料中移动",
+          "en": "They move through the material"
+        }
+      ],
+      "visualDescription": "展示一个半导体材料中的电子和空穴运动的动画图，电子和空穴在材料中以波浪状移动，同时显示电子和空穴的符号。",
+      "keyElements": [
+        "电子",
+        "空穴",
+        "载流子",
+        "运动"
+      ]
+    },
+    {
+      "id": 3,
+      "durationSec": 8,
+      "animationType": "particles",
+      "cameraMove": "tracking",
+      "cameraIntensity": 0.5,
+      "cameraFocus": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "headingZh": "电子和空穴的性质",
+      "headingEn": "Properties of Electrons and Holes",
+      "narrationZh": "电子和空穴具有不同的性质，它们的运动也不同。",
+      "narrationEn": "Electrons and holes have different properties, and their movements are different.",
+      "subtitles": [
+        {
+          "zh": "电子和空穴具有不同的性质",
+          "en": "Electrons and holes have different properties"
+        },
+        {
+          "zh": "它们的运动也不同",
+          "en": "Their movements are different"
+        }
+      ],
+      "visualDescription": "展示电子和空穴的微观粒子动画，电子和空穴在材料中以不同的速度和方向移动，同时显示电子和空穴的符号。",
+      "keyElements": [
+        "电子",
+        "空穴",
+        "性质",
+        "运动"
+      ]
+    },
+    {
+      "id": 4,
+      "durationSec": 8,
+      "animationType": "comparison",
+      "cameraMove": "orbit",
+      "cameraIntensity": 0.7,
+      "cameraFocus": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "headingZh": "电子和空穴的比较",
+      "headingEn": "Comparison of Electrons and Holes",
+      "narrationZh": "电子和空穴在半导体中的行为不同，它们的运动和特性也不同。",
+      "narrationEn": "Electrons and holes behave differently in semiconductors, and their movements and properties are different.",
+      "subtitles": [
+        {
+          "zh": "电子和空穴在半导体中的行为不同",
+          "en": "Electrons and holes behave differently in semiconductors"
+        },
+        {
+          "zh": "它们的运动和特性也不同",
+          "en": "Their movements and properties are different"
+        }
+      ],
+      "visualDescription": "展示电子和空穴在半导体中的行为比较动画，电子和空穴在材料中以不同的速度和方向移动，同时显示电子和空穴的符号。",
+      "keyElements": [
+        "电子",
+        "空穴",
+        "行为",
+        "运动",
+        "特性"
+      ]
+    },
+    {
+      "id": 5,
+      "durationSec": 8,
+      "animationType": "timeline",
+      "cameraMove": "static",
+      "cameraIntensity": 0.5,
+      "cameraFocus": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "headingZh": "电子和空穴的运动时间线",
+      "headingEn": "Timeline of Electron and Hole Movement",
+      "narrationZh": "本视频展示了电子和空穴在半导体中的运动时间线，包括它们的运动速度和方向。",
+      "narrationEn": "This video shows the timeline of electron and hole movement in semiconductors, including their movement speed and direction.",
+      "subtitles": [
+        {
+          "zh": "本视频展示了电子和空穴在半导体中的运动时间线",
+          "en": "This video shows the timeline of electron and hole movement in semiconductors"
+        },
+        {
+          "zh": "包括它们的运动速度和方向",
+          "en": "Including their movement speed and direction"
+        }
+      ],
+      "visualDescription": "展示一个电子和空穴在半导体中的运动时间线动画，电子和空穴在材料中以不同的速度和方向移动，同时显示电子和空穴的符号。",
+      "keyElements": [
+        "电子",
+        "空穴",
+        "运动时间线",
+        "速度",
+        "方向"
+      ]
+    },
+    {
+      "id": 6,
+      "durationSec": 10,
+      "animationType": "summary",
+      "cameraMove": "dolly-out",
+      "cameraIntensity": 0.7,
+      "cameraFocus": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "headingZh": "总结",
+      "headingEn": "Summary",
+      "narrationZh": "通过本视频，我们了解了半导体中的电子和空穴是如何运动的，它们的性质和相互作用。",
+      "narrationEn": "Through this video, we understand how electrons and holes move in semiconductors, their properties, and their interactions.",
+      "subtitles": [
+        {
+          "zh": "通过本视频，我们了解了半导体中的电子和空穴是如何运动的",
+          "en": "Through this video, we understand how electrons and holes move in semiconductors"
+        },
+        {
+          "zh": "它们的性质和相互作用",
+          "en": "Their properties and interactions"
+        }
+      ],
+      "visualDescription": "展示一个总结动画，电子和空穴在半导体中的运动路径，同时显示电子和空穴的符号，以及半导体的示意图。",
+      "keyElements": [
+        "电子",
+        "空穴",
+        "运动",
+        "性质",
+        "相互作用"
+      ]
+    }
+  ]
+}
