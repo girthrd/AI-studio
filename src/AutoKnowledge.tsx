@@ -217,6 +217,24 @@ const subtitle = subtitles[subtitleIndex] ?? {
   en: scene.headingEn ?? "",
 };
 
+  // Apply the generated camera plan with deterministic frame-based transforms.
+  const progress = Math.max(0, Math.min(1, localFrame / Math.max(sceneFrames - 1, 1)));
+  const intensity = typeof scene.cameraIntensity === "number" ? Math.max(0, Math.min(1, scene.cameraIntensity)) : 0.45;
+  const focusX = typeof scene.cameraFocus?.x === "number" ? Math.max(0, Math.min(1, scene.cameraFocus.x)) : 0.5;
+  const focusY = typeof scene.cameraFocus?.y === "number" ? Math.max(0, Math.min(1, scene.cameraFocus.y)) : 0.5;
+  const cameraOrigin = String(focusX * 100) + "% " + String(focusY * 100) + "%";
+  let cameraTransform = "scale(1)";
+  switch (scene.cameraMove) {
+    case "dolly-in": cameraTransform = "scale(" + (1 + progress * 0.1 * intensity) + ")"; break;
+    case "dolly-out": cameraTransform = "scale(" + (1 + (1 - progress) * 0.1 * intensity) + ")"; break;
+    case "orbit": cameraTransform = "scale(" + (1.025 + intensity * 0.025) + ") rotate(" + ((progress - 0.5) * 3 * intensity) + "deg)"; break;
+    case "macro": cameraTransform = "scale(" + (1.06 + progress * 0.12 * intensity) + ")"; break;
+    case "tracking": cameraTransform = "scale(1.04) translate(" + (Math.sin(progress * Math.PI * 2) * 24 * intensity) + "px, " + (Math.cos(progress * Math.PI * 2) * 12 * intensity) + "px)"; break;
+    case "pan-left": cameraTransform = "scale(1.04) translateX(" + (-36 * progress * intensity) + "px)"; break;
+    case "pan-right": cameraTransform = "scale(1.04) translateX(" + (36 * progress * intensity) + "px)"; break;
+    case "static": default: cameraTransform = "scale(1)"; break;
+  }
+
 
   return (
     <AbsoluteFill
@@ -247,11 +265,15 @@ const subtitle = subtitles[subtitleIndex] ?? {
           marginTop: 80,
         }}
       >
-        {isElectricalTopic ? (
-              <ElectricalVisual scene={scene} frame={localFrame} durationFrames={scene.durationSec * FPS} />
+        <div style={{ width: "100%", height: "100%", overflow: "hidden", position: "relative" }}>
+          <div style={{ position: "absolute", inset: 0, transform: cameraTransform, transformOrigin: cameraOrigin, willChange: "transform" }}>
+            {isElectricalTopic ? (
+              <ElectricalVisual scene={scene} frame={localFrame} durationFrames={sceneFrames} />
             ) : (
               <SceneVisual scene={scene} frame={localFrame} />
             )}
+          </div>
+        </div>
       </div>
 
       <div
