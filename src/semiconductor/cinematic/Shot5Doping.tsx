@@ -88,7 +88,6 @@ export const Shot5Doping: React.FC<{ frame: number; dur: number }> = ({ frame, d
           background: `radial-gradient(64% 60% at ${isN ? "46% 44%" : "52% 42%"}, ${
             isN ? "#150C06" : "#071219"
           } 0%, #070C11 52%, #030608 100%)`,
-          transition: "none",
         }}
       />
 

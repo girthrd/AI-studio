@@ -142,7 +142,7 @@ const SceneCard: React.FC<{ scene: Scene; index: number }> = ({ scene, index }) 
 
   return (
     <AbsoluteFill style={{ opacity, fontFamily: FONT }}>
-      <Sequence from={0} durationInFrames={scene.zhFrames}>
+      <Sequence durationInFrames={scene.zhFrames}>
         <Audio src={staticFile(scene.zhAudio)} />
       </Sequence>
 
@@ -234,7 +234,6 @@ const SceneCard: React.FC<{ scene: Scene; index: number }> = ({ scene, index }) 
             fontWeight: 800,
             lineHeight: 1.45,
             color: C.white,
-            transition: "none",
           }}
         >
           {sub.zh}

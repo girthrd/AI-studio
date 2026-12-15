@@ -1,6 +1,11 @@
 import React from "react";
 import storyboard from "./generated/storyboard.json";
 import { ElectricalVisual } from "./ElectricalVisual";
+import { CinematicStage } from "./visual/CinematicStage";
+import {
+  ThreeKnowledgeScene,
+  type ThreeSceneKind,
+} from "./visual/ThreeKnowledgeScene";
 import {
   AbsoluteFill,
   interpolate,
@@ -10,6 +15,23 @@ import {
 const FPS = 30;
 
 type Scene = (typeof storyboard.scenes)[number];
+
+const CAMERA_MOVES = [
+  "dolly-in",
+  "dolly-out",
+  "orbit",
+  "macro",
+  "tracking",
+  "pan-left",
+  "pan-right",
+  "static",
+] as const;
+
+const isCameraMove = (
+  value: unknown
+): value is (typeof CAMERA_MOVES)[number] =>
+  typeof value === "string" &&
+  CAMERA_MOVES.some((cameraMove) => cameraMove === value);
 
 const colors = {
   bg: "#091522",
@@ -31,10 +53,34 @@ const totalFrames = storyboard.scenes.reduce(
   0
 );
 
+const topicText = [storyboard.title, storyboard.titleEn, storyboard.topic].join(" ");
+
 const isElectricalTopic =
   /电路|电学|电流|电压|电阻|电容|二极管|三极管|晶体管|放大器|放大电路|模电|电子技术|半导体|pcb|circuit|electrical|transistor|capacitor|diode|amplifier/i.test(
-    [storyboard.title, storyboard.titleEn, storyboard.topic].join(" ")
+    topicText
   );
+
+const detectThreeScene = (scene: Scene): ThreeSceneKind | null => {
+  if (isElectricalTopic) return null;
+
+  const text = [
+    storyboard.title,
+    storyboard.titleEn,
+    storyboard.topic,
+    scene.headingZh,
+    scene.headingEn,
+    scene.visualDescription,
+    ...(scene.keyElements ?? []),
+  ].join(" ");
+
+  if (/黑洞|black[ -]?hole|事件视界|吸积盘/i.test(text)) return "black-hole";
+  if (/原子|电子云|atomic structure|atom\b|原子核/i.test(text)) return "atom";
+  if (/星球|行星|太阳系|宇宙|星系|分子|细胞|dna|银河|地球|月球|planet|galaxy|molecule|cell\b|solar system/i.test(text)) {
+    return "generic";
+  }
+
+  return null;
+};
 
 const SceneVisual: React.FC<{
   scene: Scene;
@@ -188,6 +234,7 @@ const SceneCard: React.FC<{
   const frame = useCurrentFrame();
   const localFrame = frame - startFrame;
   const sceneFrames = scene.durationSec * FPS;
+  const threeScene = detectThreeScene(scene);
 
   const opacity = interpolate(
     localFrame,
@@ -195,28 +242,21 @@ const SceneCard: React.FC<{
     [0, 1, 1, 0],
     clamp
   );
-const subtitles =
-  Array.isArray(scene.subtitles) && scene.subtitles.length > 0
-    ? scene.subtitles
-    : [{ zh: scene.headingZh ?? "", en: scene.headingEn ?? "" }];
 
-const safeLocalFrame = Math.max(
-  0,
-  Math.min(localFrame, sceneFrames - 1)
-);
+  const subtitles =
+    Array.isArray(scene.subtitles) && scene.subtitles.length > 0
+      ? scene.subtitles
+      : [{ zh: scene.headingZh ?? "", en: scene.headingEn ?? "" }];
 
-const subtitleIndex = Math.min(
-  subtitles.length - 1,
-  Math.floor(
-    (safeLocalFrame / sceneFrames) * subtitles.length
-  )
-);
-
-const subtitle = subtitles[subtitleIndex] ?? {
-  zh: scene.headingZh ?? "",
-  en: scene.headingEn ?? "",
-};
-
+  const safeLocalFrame = Math.max(0, Math.min(localFrame, sceneFrames - 1));
+  const subtitleIndex = Math.min(
+    subtitles.length - 1,
+    Math.floor((safeLocalFrame / sceneFrames) * subtitles.length)
+  );
+  const subtitle = subtitles[subtitleIndex] ?? {
+    zh: scene.headingZh ?? "",
+    en: scene.headingEn ?? "",
+  };
 
   return (
     <AbsoluteFill
@@ -244,14 +284,55 @@ const subtitle = subtitles[subtitleIndex] ?? {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          marginTop: 80,
+          marginTop: threeScene ? 35 : 80,
         }}
       >
-        {isElectricalTopic ? (
-              <ElectricalVisual scene={scene} frame={localFrame} durationFrames={scene.durationSec * FPS} />
+        {threeScene ? (
+          <CinematicStage
+            frame={localFrame}
+            durationFrames={sceneFrames}
+            cameraMove={isCameraMove(scene.cameraMove) ? scene.cameraMove : "dolly-in"}
+            intensity={typeof scene.cameraIntensity === "number" ? scene.cameraIntensity : 0.55}
+            focusX={scene.cameraFocus?.x ?? 0.5}
+            focusY={scene.cameraFocus?.y ?? 0.5}
+          >
+            <ThreeKnowledgeScene kind={threeScene} frame={localFrame} />
+          </CinematicStage>
+        ) : (
+          <CinematicStage
+            frame={localFrame}
+            durationFrames={sceneFrames}
+            cameraMove={
+              isElectricalTopic
+                ? "static"
+                : isCameraMove(scene.cameraMove)
+                  ? scene.cameraMove
+                  : "dolly-in"
+            }
+            intensity={
+              typeof scene.cameraIntensity === "number"
+                ? scene.cameraIntensity
+                : 0.55
+            }
+            focusX={scene.cameraFocus?.x ?? 0.5}
+            focusY={scene.cameraFocus?.y ?? 0.5}
+          >
+            {isElectricalTopic ? (
+              <ElectricalVisual
+                scene={{
+                  ...scene,
+                  cameraMove: isCameraMove(scene.cameraMove)
+                    ? scene.cameraMove
+                    : undefined,
+                }}
+                frame={localFrame}
+                durationFrames={sceneFrames}
+              />
             ) : (
               <SceneVisual scene={scene} frame={localFrame} />
             )}
+          </CinematicStage>
+        )}
       </div>
 
       <div
@@ -274,8 +355,6 @@ const subtitle = subtitles[subtitleIndex] ?? {
           {subtitle.en}
         </div>
       </div>
-
-
     </AbsoluteFill>
   );
 };
@@ -284,7 +363,6 @@ export const AutoKnowledge: React.FC = () => {
   const frame = useCurrentFrame();
 
   let startFrame = 0;
-
   const currentScenes = storyboard.scenes.map((scene, index) => {
     const currentStart = startFrame;
     startFrame += scene.durationSec * FPS;

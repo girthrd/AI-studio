@@ -1,6 +1,7 @@
 import React from "react";
 import {
   AbsoluteFill,
+  Img,
   Audio,
   Sequence,
   interpolate,
@@ -57,19 +58,39 @@ const ShotBody: React.FC<{ scene: Scene; index: number; dur: number }> = ({ scen
 };
 
 const Grain: React.FC<{ frame: number }> = ({ frame }) => {
-  const ox = (frame * 37) % 480;
-  const oy = (frame * 53) % 480;
+  const tileSize = 480;
+  const ox = (frame * 37) % tileSize;
+  const oy = (frame * 53) % tileSize;
+  const columns = Math.ceil(W / tileSize) + 1;
+  const rows = Math.ceil(H / tileSize) + 1;
+
   return (
     <AbsoluteFill
       style={{
-        backgroundImage: `url(${staticFile("textures/grain.png")})`,
-        backgroundSize: "480px 480px",
-        backgroundPosition: `${ox}px ${oy}px`,
+        overflow: "hidden",
         mixBlendMode: "overlay",
         opacity: 0.11,
         pointerEvents: "none",
       }}
-    />
+    >
+      {Array.from({ length: columns * rows }, (_, index) => {
+        const column = index % columns;
+        const row = Math.floor(index / columns);
+        return (
+          <Img
+            key={index}
+            src={staticFile("textures/grain.png")}
+            style={{
+              position: "absolute",
+              left: column * tileSize - ox,
+              top: row * tileSize - oy,
+              width: tileSize,
+              height: tileSize,
+            }}
+          />
+        );
+      })}
+    </AbsoluteFill>
   );
 };
 
