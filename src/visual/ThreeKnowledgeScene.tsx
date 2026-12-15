@@ -1,56 +1,81 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { ThreeCanvas } from "@remotion/three";
 import { useCurrentFrame } from "remotion";
+import { BufferAttribute, BufferGeometry } from "three";
 
 export type ThreeSceneKind = "black-hole" | "atom" | "generic";
 
 type Props = {
   kind: ThreeSceneKind;
   frame: number;
+  width?: number;
+  height?: number;
 };
 
-const StarField: React.FC = () => (
-  <group>
-    {Array.from({ length: 110 }, (_, index) => {
-      const x = Math.sin(index * 127.1) * 5.2;
-      const y = Math.sin(index * 311.7) * 4.1;
+/**
+ * Star field drawn as a single point cloud.
+ * One geometry and one draw call replaces ~110 sphere meshes, so the 3D layer
+ * keeps its rendering cost flat while the canvas resolution scales up.
+ */
+const StarField: React.FC = () => {
+  const geometry = useMemo(() => {
+    const count = 140;
+    const positions = new Float32Array(count * 3);
+    const colors = new Float32Array(count * 3);
+    const tint = [
+      [0.55, 0.87, 1],
+      [0.85, 0.92, 1],
+      [1, 0.95, 0.86],
+    ];
+    for (let index = 0; index < count; index += 1) {
+      const x = Math.sin(index * 127.1) * 5.4;
+      const y = Math.sin(index * 311.7) * 4.3;
       const z = -1.5 - ((index * 17) % 42) / 10;
-      const size = 0.007 + (index % 4) * 0.003;
-      return (
-        <mesh key={index} position={[x, y, z]}>
-          <sphereGeometry args={[size, 8, 8]} />
-          <meshBasicMaterial
-            color={index % 9 === 0 ? "#8bdfff" : "#d8eaff"}
-            transparent
-            opacity={0.55 + (index % 4) * 0.1}
-          />
-        </mesh>
-      );
-    })}
-  </group>
-);
+      const [r, g, b] = tint[index % 3];
+      positions.set([x, y, z], index * 3);
+      colors.set([r, g, b], index * 3);
+    }
+    const nextGeometry = new BufferGeometry();
+    nextGeometry.setAttribute("position", new BufferAttribute(positions, 3));
+    nextGeometry.setAttribute("color", new BufferAttribute(colors, 3));
+    return nextGeometry;
+  }, []);
+
+  return (
+    <points geometry={geometry}>
+      <pointsMaterial
+        size={0.026}
+        sizeAttenuation
+        vertexColors
+        transparent
+        opacity={0.82}
+        depthWrite={false}
+      />
+    </points>
+  );
+};
 
 const BlackHole: React.FC<{ frame: number }> = ({ frame }) => {
   const spin = frame * 0.014;
   const pulse = 0.82 + Math.sin(frame * 0.045) * 0.12;
 
   return (
-    <group rotation={[1.08 + Math.sin(frame * 0.012) * 0.035, frame * 0.0015, -0.13]} scale={1.16}>
+    <group rotation={[1.08 + Math.sin(frame * 0.012) * 0.035, frame * 0.0015, -0.13]} scale={1.0}>
       {/* Relativistic jet: two narrow polar outflows */}
-      <mesh position={[0, 0, 1.42]} rotation={[Math.PI / 2, 0, 0]}>
-        <coneGeometry args={[0.13, 1.15, 32, 1, true]} />
+      <mesh position={[0, 0, 1.12]} rotation={[Math.PI / 2, 0, 0]}>
+        <coneGeometry args={[0.12, 0.92, 32, 1, true]} />
         <meshBasicMaterial color="#56bfff" transparent opacity={0.23} side={2} />
       </mesh>
-      <mesh position={[0, 0, -1.42]} rotation={[-Math.PI / 2, 0, 0]}>
-        <coneGeometry args={[0.13, 1.15, 32, 1, true]} />
+      <mesh position={[0, 0, -1.12]} rotation={[-Math.PI / 2, 0, 0]}>
+        <coneGeometry args={[0.12, 0.92, 32, 1, true]} />
         <meshBasicMaterial color="#56bfff" transparent opacity={0.18} side={2} />
       </mesh>
-      <mesh position={[0, 0, 1.62]} rotation={[Math.PI / 2, 0, 0]}>
-        <cylinderGeometry args={[0.018, 0.075, 1.05, 16]} />
+      <mesh position={[0, 0, 1.3]} rotation={[Math.PI / 2, 0, 0]}>
+        <cylinderGeometry args={[0.018, 0.07, 0.85, 16]} />
         <meshBasicMaterial color="#a6e8ff" transparent opacity={0.72} />
       </mesh>
-      <mesh position={[0, 0, -1.62]} rotation={[-Math.PI / 2, 0, 0]}>
-        <cylinderGeometry args={[0.018, 0.075, 1.05, 16]} />
+      <mesh position={[0, 0, -1.3]} rotation={[-Math.PI / 2, 0, 0]}>
+        <cylinderGeometry args={[0.018, 0.07, 0.85, 16]} />
         <meshBasicMaterial color="#a6e8ff" transparent opacity={0.58} />
       </mesh>
 
@@ -65,6 +90,7 @@ const BlackHole: React.FC<{ frame: number }> = ({ frame }) => {
           roughness={0.38}
           transparent
           opacity={0.78}
+          side={2}
         />
       </mesh>
       <mesh rotation={[0, 0, -spin * 0.08]} scale={[1.13, 0.86, 1]}>
@@ -75,7 +101,13 @@ const BlackHole: React.FC<{ frame: number }> = ({ frame }) => {
           emissiveIntensity={2.2 * pulse}
           metalness={0.18}
           roughness={0.26}
+          side={2}
         />
+      </mesh>
+      {/* Doppler beaming: the approaching side of the disk is far brighter */}
+      <mesh rotation={[0, 0, spin * 0.09]} scale={[1.1, 0.9, 1]}>
+        <torusGeometry args={[1.2, 0.18, 20, 120, Math.PI * 1.15]} />
+        <meshBasicMaterial color="#ffd9a0" transparent opacity={0.5 * pulse} side={2} />
       </mesh>
       <mesh rotation={[0, 0, spin * 0.16]} scale={[1.2, 0.78, 1]}>
         <torusGeometry args={[1.04, 0.035, 16, 220]} />
@@ -100,12 +132,13 @@ const BlackHole: React.FC<{ frame: number }> = ({ frame }) => {
         <meshBasicMaterial color="#6ebdff" transparent opacity={0.24} />
       </mesh>
 
-      {/* Event horizon */}
-      <mesh>
-        <sphereGeometry args={[0.72, 96, 96]} />
+      {/* Event horizon: nudged behind the disk plane so the near side of the
+          accretion disk passes in front of the shadow, as it does optically. */}
+      <mesh position={[0, 0, -0.25]}>
+        <sphereGeometry args={[0.56, 96, 96]} />
         <meshBasicMaterial color="#000106" />
       </mesh>
-      <mesh scale={[0.745, 0.745, 0.745]}>
+      <mesh position={[0, 0, -0.32]} scale={[0.62, 0.62, 0.62]}>
         <sphereGeometry args={[1, 64, 64]} />
         <meshBasicMaterial color="#080b16" transparent opacity={0.22} />
       </mesh>
@@ -211,18 +244,25 @@ const GenericScienceObject: React.FC<{ frame: number }> = ({ frame }) => (
   </group>
 );
 
-export const ThreeKnowledgeScene: React.FC<Props> = ({ kind, frame }) => {
+export const ThreeKnowledgeScene: React.FC<Props> = ({
+  kind,
+  frame,
+  width = 950,
+  height = 610,
+}) => {
   const currentFrame = useCurrentFrame();
   const resolvedFrame = Number.isFinite(frame) ? frame : currentFrame;
+  // Render at the real card resolution instead of upscaling a small canvas,
+  // so discs and rings keep their true aspect ratio and stay sharp.
   const cameraZ = kind === "black-hole"
-    ? 5.05 - Math.min(1, resolvedFrame / 300) * 0.28
+    ? 6.15 - Math.min(1, resolvedFrame / 300) * 0.3
     : 5.15 - Math.min(1, resolvedFrame / 240) * 0.35;
-  const cameraY = kind === "black-hole" ? 0.38 : 0;
+  const cameraY = kind === "black-hole" ? 0.05 : 0;
 
   return (
     <ThreeCanvas
-      width={600}
-      height={610}
+      width={width}
+      height={height}
       camera={{ position: [0, cameraY, cameraZ], fov: kind === "black-hole" ? 44 : 42 }}
       dpr={1}
       style={{ width: "100%", height: "100%", backgroundColor: "transparent" }}

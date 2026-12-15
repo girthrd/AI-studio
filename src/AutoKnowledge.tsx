@@ -10,6 +10,7 @@ import {
   AbsoluteFill,
   interpolate,
   useCurrentFrame,
+  useVideoConfig,
 } from "remotion";
 
 const FPS = 30;
@@ -232,6 +233,7 @@ const SceneCard: React.FC<{
   startFrame: number;
 }> = ({ scene, index, startFrame }) => {
   const frame = useCurrentFrame();
+  const { width: compositionWidth } = useVideoConfig();
   const localFrame = frame - startFrame;
   const sceneFrames = scene.durationSec * FPS;
   const threeScene = detectThreeScene(scene);
@@ -296,7 +298,12 @@ const SceneCard: React.FC<{
             focusX={scene.cameraFocus?.x ?? 0.5}
             focusY={scene.cameraFocus?.y ?? 0.5}
           >
-            <ThreeKnowledgeScene kind={threeScene} frame={localFrame} />
+            <ThreeKnowledgeScene
+              kind={threeScene}
+              frame={localFrame}
+              width={Math.max(320, compositionWidth - 130)}
+              height={610}
+            />
           </CinematicStage>
         ) : (
           <CinematicStage
