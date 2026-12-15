@@ -284,7 +284,7 @@ const SceneCard: React.FC<{
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          marginTop: 80,
+          marginTop: threeScene ? 35 : 80,
         }}
       >
         {threeScene ? (
