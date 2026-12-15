@@ -17,6 +17,7 @@ import {
   LITHOGRAPHY_FRAMES,
   LithographyCinematic,
 } from "./lithography/cinematic/LithographyVideo";
+import { GPU_FPS, GPU_FRAMES, GpuCinematic } from "./gpu/cinematic/GpuVideo";
 
 const FPS = 30;
 const DURATION = 45 * FPS;
@@ -399,6 +400,14 @@ export const RemotionRoot: React.FC = () => {
         component={LithographyCinematic}
         durationInFrames={LITHOGRAPHY_FRAMES}
         fps={LITHOGRAPHY_FPS}
+        width={1920}
+        height={1080}
+      />
+      <Composition
+        id="GpuCinematic"
+        component={GpuCinematic}
+        durationInFrames={GPU_FRAMES}
+        fps={GPU_FPS}
         width={1920}
         height={1080}
       />
