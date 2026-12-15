@@ -174,15 +174,15 @@ export const HookTitle: React.FC<{ frame: number; dur: number; zh: string; en: s
 };
 
 export const EndCard: React.FC<{ local: number; dur: number }> = ({ local, dur }) => {
-  const opacity = interpolate(local, [0, 12, dur - 14, dur], [0, 1, 1, 0], clampOpt);
+  const opacity = interpolate(local, [0, 9, dur - 12, dur], [0, 1, 1, 0], clampOpt);
   return (
     <AbsoluteFill style={{ background: "#020407", opacity, alignItems: "center", justifyContent: "center", fontFamily: FONT_SANS }}>
       <div style={{ textAlign: "center" }}>
-        <div style={{ color: C.white, fontFamily: FONT_SERIF, fontSize: 54, letterSpacing: 20, textIndent: 20 }}>GPU</div>
+        <div style={{ color: "#FFFFFF", fontFamily: FONT_SERIF, fontSize: 68, letterSpacing: 22, textIndent: 22 }}>GPU</div>
         <div style={{ width: 160, height: 1, margin: "30px auto", background: "linear-gradient(90deg, transparent, rgba(128,206,236,0.6), transparent)" }} />
-        <div style={{ color: C.cyan, fontSize: 13, letterSpacing: 9, textIndent: 9 }}>把算力印进硅片</div>
-        <div style={{ color: C.muted, fontSize: 17, letterSpacing: 4, marginTop: 40 }}>下一期 · HBM 与带宽极限</div>
-        <div style={{ color: C.dim, fontSize: 10, letterSpacing: 4, marginTop: 66 }}>AI KNOWLEDGE STUDIO</div>
+        <div style={{ color: C.cyanHot, fontSize: 17, letterSpacing: 10, textIndent: 10 }}>把算力印进硅片</div>
+        <div style={{ color: "#E4EDF6", fontSize: 22, letterSpacing: 4, marginTop: 44 }}>下一期 · HBM 与带宽极限</div>
+        <div style={{ color: C.muted, fontSize: 11, letterSpacing: 5, marginTop: 74, opacity: 0.6 }}>AI KNOWLEDGE STUDIO</div>
       </div>
     </AbsoluteFill>
   );

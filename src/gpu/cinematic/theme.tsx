@@ -6,6 +6,12 @@ export const H = 1080;
 export const FRAME_H = 823;
 export const FRAME_TOP = (H - FRAME_H) / 2;
 
+/** 竖屏 9:16 版式 */
+export const SW = 1080;
+export const SH = 1920;
+export const SAFE_TOP = 250;
+export const SAFE_BOTTOM = 430;
+
 export const FONT_SERIF = '"Songti SC", "STSong", "Times New Roman", serif';
 export const FONT_SANS = '"Helvetica Neue", "Hiragino Sans GB", "Heiti SC", Arial, sans-serif';
 export const FONT_MONO = '"SF Mono", "JetBrains Mono", Menlo, monospace';

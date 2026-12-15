@@ -18,6 +18,7 @@ import {
   LithographyCinematic,
 } from "./lithography/cinematic/LithographyVideo";
 import { GPU_FPS, GPU_FRAMES, GpuCinematic } from "./gpu/cinematic/GpuVideo";
+import { GPU_SHORTS_FPS, GPU_SHORTS_FRAMES, GpuShorts } from "./gpu/shorts/ShortsVideo";
 
 const FPS = 30;
 const DURATION = 45 * FPS;
@@ -410,6 +411,14 @@ export const RemotionRoot: React.FC = () => {
         fps={GPU_FPS}
         width={1920}
         height={1080}
+      />
+      <Composition
+        id="GpuShorts"
+        component={GpuShorts}
+        durationInFrames={GPU_SHORTS_FRAMES}
+        fps={GPU_SHORTS_FPS}
+        width={1080}
+        height={1920}
       />
     </>
   );

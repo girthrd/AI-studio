@@ -31,10 +31,12 @@ export const ThreeStage: React.FC<{
   children: React.ReactNode;
   bg?: string;
   fog?: [number, number];
-}> = ({ cam, children, bg = C.bg, fog = [14, 34] }) => (
+  width?: number;
+  height?: number;
+}> = ({ cam, children, bg = C.bg, fog = [14, 34], width = W, height = FRAME_H }) => (
   <ThreeCanvas
-    width={W}
-    height={FRAME_H}
+    width={width}
+    height={height}
     dpr={1}
     camera={{ fov: cam.fov ?? 38, position: cam.pos, near: 0.1, far: 120 }}
     gl={{ antialias: true }}
@@ -219,7 +221,7 @@ export const Wafer: React.FC<{ frame: number; radius?: number; position?: [numbe
     <group position={position} rotation={rotation}>
       <mesh>
         <cylinderGeometry args={[radius, radius, 0.05, 96]} />
-        <meshStandardMaterial color="#2B3A47" metalness={0.62} roughness={0.52} transparent opacity={opacity} />
+        <meshStandardMaterial color="#33424F" emissive="#0C1822" emissiveIntensity={0.35} metalness={0.6} roughness={0.54} transparent opacity={opacity} />
       </mesh>
       <mesh position={[0, 0.028, 0]}>
         <cylinderGeometry args={[radius * 0.995, radius * 0.995, 0.004, 96]} />
@@ -233,11 +235,11 @@ export const Wafer: React.FC<{ frame: number; radius?: number; position?: [numbe
             <meshStandardMaterial
               color={C.gold}
               emissive={C.copper}
-              emissiveIntensity={0.12 + local * 0.5}
+              emissiveIntensity={0.4 + local * 0.9}
               metalness={0.8}
               roughness={0.35}
               transparent
-              opacity={0.18 + local * 0.42}
+              opacity={0.3 + local * 0.55}
             />
           </mesh>
         );
