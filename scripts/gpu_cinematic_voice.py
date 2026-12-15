@@ -4,8 +4,10 @@
 若旁白超长，脚本会直接报错，避免成片超出 90 秒。
 """
 
+import array
 import json
 import math
+import os
 import random
 import struct
 import subprocess
@@ -18,13 +20,16 @@ from mutagen.mp3 import MP3
 
 ROOT = Path(__file__).resolve().parent.parent
 AUDIO_DIR = ROOT / "public/generated/gpu-cinematic"
+RAW_DIR = AUDIO_DIR / "raw"
 OUTPUT = ROOT / "src/generated/gpuCinematicTiming.ts"
+FFMPEG = ROOT / "node_modules/@remotion/compositor-darwin-arm64/ffmpeg"
 
 FPS = 30
 TOTAL_FRAMES = 2700
 END_CARD_FRAMES = 66
 NARRATION_FRAMES = TOTAL_FRAMES - END_CARD_FRAMES
-RATE = "-4%"
+RATE = "-5%"
+PITCH = "-2Hz"
 ZH_VOICE = "zh-CN-YunxiNeural"
 
 SCENES = [
@@ -114,6 +119,7 @@ def synthesize(text: str, output: Path) -> None:
         "--voice",
         ZH_VOICE,
         f"--rate={RATE}",
+        f"--pitch={PITCH}",
         "--text",
         text,
         "--write-media",
@@ -126,6 +132,124 @@ def synthesize(text: str, output: Path) -> None:
         print(f"  第 {attempt} 次合成失败，重试...")
         time.sleep(1.5 * attempt)
     raise RuntimeError(f"配音合成失败：{output.name}")
+
+
+def _read_wav(path: Path) -> tuple[list[float], int]:
+    with wave.open(str(path), "rb") as wf:
+        channels = wf.getnchannels()
+        width = wf.getsampwidth()
+        rate = wf.getframerate()
+        frames = wf.readframes(wf.getnframes())
+    samples = array.array("h")
+    samples.frombytes(frames)
+    if width != 2:
+        raise RuntimeError(f"仅支持 16bit：{path}")
+    mono = samples[::channels] if channels > 1 else samples
+    return [s / 32768.0 for s in mono], rate
+
+
+def _write_wav(path: Path, data: list[float]) -> None:
+    with wave.open(str(path), "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(24000)
+        wf.writeframes(
+            b"".join(
+                struct.pack("<h", int(max(-1.0, min(1.0, v)) * 32767)) for v in data
+            )
+        )
+
+
+def master_voice(raw: Path, output: Path) -> None:
+    """母带处理：去直流 → 80Hz 高通 → 3:1 压缩 → 限幅 → 目标响度。
+
+    不依赖 ffmpeg 编译的滤镜，直接用 Python 做，保证任何环境都能复现。
+    """
+    wav_tmp = raw.with_suffix(".decode.wav")
+    subprocess.run(
+        [
+            str(FFMPEG),
+            "-hide_banner",
+            "-loglevel",
+            "error",
+            "-y",
+            "-i",
+            str(raw),
+            "-ac",
+            "1",
+            "-ar",
+            "24000",
+            "-c:a",
+            "pcm_s16le",
+            str(wav_tmp),
+        ],
+        check=True,
+        env={**os.environ, "DYLD_LIBRARY_PATH": str(ROOT / "node_modules/@remotion/compositor-darwin-arm64")},
+    )
+    audio, rate = _read_wav(wav_tmp)
+    if not audio:
+        raise RuntimeError(f"空音频：{raw}")
+
+    w0 = math.tau * 80 / rate
+    alpha = math.sin(w0) / (2 * 0.7071)
+    b0 = (1 + math.cos(w0)) / 2
+    b1 = -(1 + math.cos(w0))
+    b2 = b0
+    a0 = 1 + alpha
+    a1 = -2 * math.cos(w0)
+    a2 = 1 - alpha
+    b0, b1, b2, a1, a2 = b0 / a0, b1 / a0, b2 / a0, a1 / a0, a2 / a0
+
+    x1 = x2 = y1 = y2 = 0.0
+    dc_in = dc_out = 0.0
+    env = 0.0
+    attack = math.exp(-1 / (0.008 * rate))
+    release = math.exp(-1 / (0.14 * rate))
+    threshold = 0.125  # 约 -18 dBFS
+    ratio = 3.0
+    out: list[float] = []
+
+    for sample in audio:
+        dc_out = sample - dc_in + 0.9985 * dc_out
+        dc_in = sample
+        filtered = b0 * dc_out + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2
+        x2, x1 = x1, dc_out
+        y2, y1 = y1, filtered
+
+        level = abs(filtered)
+        coeff = attack if level > env else release
+        env = coeff * env + (1 - coeff) * level
+        gain = 1.0
+        if env > threshold:
+            gain = (threshold / env) ** (1 - 1 / ratio)
+        out.append(filtered * gain)
+
+    # 归一化到 -3 dBFS 峰值，再交给 loudnorm 做最终响度
+    peak = max(abs(v) for v in out) or 1.0
+    scale = 0.71 / peak
+    out = [max(-0.92, min(0.92, v * scale * 1.55)) for v in out]
+    _write_wav(raw.with_suffix(".master.wav"), out)
+
+    subprocess.run(
+        [
+            str(FFMPEG),
+            "-hide_banner",
+            "-loglevel",
+            "error",
+            "-y",
+            "-i",
+            str(raw.with_suffix(".master.wav")),
+            "-af",
+            "loudnorm=I=-15:TP=-1.5:LRA=9",
+            "-codec:a",
+            "libmp3lame",
+            "-b:a",
+            "192k",
+            str(output),
+        ],
+        check=True,
+        env={**os.environ, "DYLD_LIBRARY_PATH": str(ROOT / "node_modules/@remotion/compositor-darwin-arm64")},
+    )
 
 
 def duration_frames(path: Path) -> int:
@@ -203,19 +327,25 @@ def distribute(extra: int, scenes: list[dict]) -> list[int]:
 
 def main() -> None:
     AUDIO_DIR.mkdir(parents=True, exist_ok=True)
+    RAW_DIR.mkdir(parents=True, exist_ok=True)
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     force = "--force" in sys.argv
+    remaster = "--remaster" in sys.argv
     result = []
     audio_frames = []
 
     for scene in SCENES:
         index = scene["id"]
         zh_file = AUDIO_DIR / f"zh_{index:02d}.mp3"
-        if force or not zh_file.exists() or zh_file.stat().st_size < 2000:
-            print(f"场景 {index}: 生成中文配音（云希）...")
-            synthesize(scene["zh"], zh_file)
+        raw_file = RAW_DIR / f"zh_{index:02d}.mp3"
+        if force or not raw_file.exists() or raw_file.stat().st_size < 2000:
+            print(f"场景 {index}: 生成中文配音（云希 · 降速降调）...")
+            synthesize(scene["zh"], raw_file)
         else:
-            print(f"场景 {index}: 复用已有配音")
+            print(f"场景 {index}: 复用原始配音")
+        if force or remaster or not zh_file.exists() or zh_file.stat().st_size < 2000:
+            print(f"场景 {index}: 母带处理 → -15 LUFS")
+            master_voice(raw_file, zh_file)
         audio_frames.append(duration_frames(zh_file))
 
     total_audio = sum(audio_frames)

@@ -15,6 +15,9 @@ output/
 # Local test audio
 test-*.mp3
 
+# Unmastered TTS source takes (regenerable)
+public/generated/*/raw/
+
 # Local source backups (keep them on disk)
 *.backup.tsx
 *-backup.tsx

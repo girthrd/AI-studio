@@ -97,7 +97,7 @@ const AudioTimeline: React.FC = () => (
         <Audio src={staticFile(scene.zhAudio)} />
       </Sequence>
     ))}
-    <Audio src={staticFile("generated/gpu-cinematic/bed.wav")} volume={0.16} />
+    <Audio src={staticFile("generated/gpu-cinematic/bed.wav")} volume={0.2} />
   </>
 );
 

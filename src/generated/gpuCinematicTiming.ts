@@ -9,24 +9,24 @@ export const SCENES = [
         "zh": "每秒上百帧，每帧几十亿次运算",
         "en": "Hundreds of frames per second, billions of operations each",
         "startFrame": 0,
-        "endFrame": 111
+        "endFrame": 112
       },
       {
         "zh": "驱动画面的，是屏幕背后那颗芯片",
         "en": "What drives the image is the chip behind the screen",
-        "startFrame": 107,
-        "endFrame": 230
+        "startFrame": 108,
+        "endFrame": 232
       },
       {
         "zh": "GPU：图形处理器",
         "en": "GPU: graphics processing unit",
-        "startFrame": 226,
-        "endFrame": 301
+        "startFrame": 228,
+        "endFrame": 304
       }
     ],
     "zhAudio": "generated/gpu-cinematic/zh_01.mp3",
-    "zhFrames": 301,
-    "durationFrames": 307,
+    "zhFrames": 304,
+    "durationFrames": 309,
     "startFrame": 0
   },
   {
@@ -38,25 +38,25 @@ export const SCENES = [
         "zh": "光刻、刻蚀、注入，长出纳米级晶体管",
         "en": "Lithography, etch and implant build nanoscale transistors",
         "startFrame": 0,
-        "endFrame": 130
+        "endFrame": 131
       },
       {
         "zh": "GPU 是这条产线上最复杂的产物之一",
         "en": "A GPU is among the most complex products of that line",
-        "startFrame": 126,
-        "endFrame": 267
+        "startFrame": 127,
+        "endFrame": 271
       },
       {
         "zh": "一颗旗舰芯片，集成超过八百亿晶体管",
         "en": "A flagship die packs over 80 billion transistors",
-        "startFrame": 263,
-        "endFrame": 397
+        "startFrame": 267,
+        "endFrame": 402
       }
     ],
     "zhAudio": "generated/gpu-cinematic/zh_02.mp3",
-    "zhFrames": 397,
-    "durationFrames": 405,
-    "startFrame": 307
+    "zhFrames": 402,
+    "durationFrames": 408,
+    "startFrame": 309
   },
   {
     "id": 3,
@@ -67,25 +67,25 @@ export const SCENES = [
         "zh": "不靠单核更快，而是靠数量",
         "en": "Not faster cores, but far more of them",
         "startFrame": 0,
-        "endFrame": 99
+        "endFrame": 101
       },
       {
         "zh": "上百个 SM，每个排着一百多个核心",
         "en": "Over a hundred SMs, each holding many cores",
-        "startFrame": 95,
-        "endFrame": 240
+        "startFrame": 97,
+        "endFrame": 243
       },
       {
         "zh": "同一时刻，不同数据并行处理",
         "en": "Different data processed at the same instant",
-        "startFrame": 236,
-        "endFrame": 348
+        "startFrame": 239,
+        "endFrame": 352
       }
     ],
     "zhAudio": "generated/gpu-cinematic/zh_03.mp3",
-    "zhFrames": 348,
-    "durationFrames": 355,
-    "startFrame": 712
+    "zhFrames": 352,
+    "durationFrames": 357,
+    "startFrame": 717
   },
   {
     "id": 4,
@@ -113,8 +113,8 @@ export const SCENES = [
     ],
     "zhAudio": "generated/gpu-cinematic/zh_04.mp3",
     "zhFrames": 400,
-    "durationFrames": 408,
-    "startFrame": 1067
+    "durationFrames": 406,
+    "startFrame": 1074
   },
   {
     "id": 5,
@@ -142,8 +142,8 @@ export const SCENES = [
     ],
     "zhAudio": "generated/gpu-cinematic/zh_05.mp3",
     "zhFrames": 403,
-    "durationFrames": 411,
-    "startFrame": 1475
+    "durationFrames": 410,
+    "startFrame": 1480
   },
   {
     "id": 6,
@@ -171,8 +171,8 @@ export const SCENES = [
     ],
     "zhAudio": "generated/gpu-cinematic/zh_06.mp3",
     "zhFrames": 333,
-    "durationFrames": 341,
-    "startFrame": 1886
+    "durationFrames": 339,
+    "startFrame": 1890
   },
   {
     "id": 7,
@@ -200,8 +200,8 @@ export const SCENES = [
     ],
     "zhAudio": "generated/gpu-cinematic/zh_07.mp3",
     "zhFrames": 399,
-    "durationFrames": 407,
-    "startFrame": 2227
+    "durationFrames": 405,
+    "startFrame": 2229
   }
 ] as const;
 
