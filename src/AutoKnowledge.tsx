@@ -11,6 +11,23 @@ const FPS = 30;
 
 type Scene = (typeof storyboard.scenes)[number];
 
+const CAMERA_MOVES = [
+  "dolly-in",
+  "dolly-out",
+  "orbit",
+  "macro",
+  "tracking",
+  "pan-left",
+  "pan-right",
+  "static",
+] as const;
+
+const isCameraMove = (
+  value: unknown
+): value is (typeof CAMERA_MOVES)[number] =>
+  typeof value === "string" &&
+  CAMERA_MOVES.some((cameraMove) => cameraMove === value);
+
 const colors = {
   bg: "#091522",
   cyan: "#65E9FF",
@@ -248,7 +265,16 @@ const subtitle = subtitles[subtitleIndex] ?? {
         }}
       >
         {isElectricalTopic ? (
-              <ElectricalVisual scene={scene} frame={localFrame} durationFrames={scene.durationSec * FPS} />
+              <ElectricalVisual
+                scene={{
+                  ...scene,
+                  cameraMove: isCameraMove(scene.cameraMove)
+                    ? scene.cameraMove
+                    : undefined,
+                }}
+                frame={localFrame}
+                durationFrames={scene.durationSec * FPS}
+              />
             ) : (
               <SceneVisual scene={scene} frame={localFrame} />
             )}
