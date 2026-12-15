@@ -35,21 +35,21 @@ const BlackHole: React.FC<{ frame: number }> = ({ frame }) => {
   const pulse = 0.82 + Math.sin(frame * 0.045) * 0.12;
 
   return (
-    <group rotation={[1.02, 0, -0.13]}>
+    <group rotation={[1.08 + Math.sin(frame * 0.012) * 0.035, frame * 0.0015, -0.13]} scale={1.16}>
       {/* Relativistic jet: two narrow polar outflows */}
-      <mesh position={[0, 1.42, 0]} rotation={[0, 0, 0]}>
+      <mesh position={[0, 0, 1.42]} rotation={[Math.PI / 2, 0, 0]}>
         <coneGeometry args={[0.13, 1.15, 32, 1, true]} />
         <meshBasicMaterial color="#56bfff" transparent opacity={0.23} side={2} />
       </mesh>
-      <mesh position={[0, -1.42, 0]} rotation={[Math.PI, 0, 0]}>
+      <mesh position={[0, 0, -1.42]} rotation={[-Math.PI / 2, 0, 0]}>
         <coneGeometry args={[0.13, 1.15, 32, 1, true]} />
         <meshBasicMaterial color="#56bfff" transparent opacity={0.18} side={2} />
       </mesh>
-      <mesh position={[0, 1.62, 0]}>
+      <mesh position={[0, 0, 1.62]} rotation={[Math.PI / 2, 0, 0]}>
         <cylinderGeometry args={[0.018, 0.075, 1.05, 16]} />
         <meshBasicMaterial color="#a6e8ff" transparent opacity={0.72} />
       </mesh>
-      <mesh position={[0, -1.62, 0]} rotation={[Math.PI, 0, 0]}>
+      <mesh position={[0, 0, -1.62]} rotation={[-Math.PI / 2, 0, 0]}>
         <cylinderGeometry args={[0.018, 0.075, 1.05, 16]} />
         <meshBasicMaterial color="#a6e8ff" transparent opacity={0.58} />
       </mesh>
@@ -111,7 +111,7 @@ const BlackHole: React.FC<{ frame: number }> = ({ frame }) => {
       </mesh>
 
       {/* Hot plasma knots orbiting through the disk */}
-      {Array.from({ length: 42 }, (_, index) => {
+      {Array.from({ length: 68 }, (_, index) => {
         const angle = spin * (0.72 + (index % 5) * 0.08) + index * 2.399;
         const radius = 1.02 + (index % 7) * 0.075;
         const z = Math.sin(angle * 2.1 + index) * 0.035;
@@ -215,15 +215,15 @@ export const ThreeKnowledgeScene: React.FC<Props> = ({ kind, frame }) => {
   const currentFrame = useCurrentFrame();
   const resolvedFrame = Number.isFinite(frame) ? frame : currentFrame;
   const cameraZ = kind === "black-hole"
-    ? 5.55 - Math.min(1, resolvedFrame / 300) * 0.42
+    ? 5.05 - Math.min(1, resolvedFrame / 300) * 0.28
     : 5.15 - Math.min(1, resolvedFrame / 240) * 0.35;
-  const cameraY = kind === "black-hole" ? 0.72 : 0;
+  const cameraY = kind === "black-hole" ? 0.38 : 0;
 
   return (
     <ThreeCanvas
       width={600}
       height={610}
-      camera={{ position: [0, cameraY, cameraZ], fov: kind === "black-hole" ? 39 : 42 }}
+      camera={{ position: [0, cameraY, cameraZ], fov: kind === "black-hole" ? 44 : 42 }}
       dpr={1}
       style={{ width: "100%", height: "100%", backgroundColor: "transparent" }}
     >
