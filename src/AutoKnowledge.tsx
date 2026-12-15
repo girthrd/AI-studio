@@ -1,6 +1,7 @@
 import React from "react";
 import storyboard from "./generated/storyboard.json";
 import { ElectricalVisual } from "./ElectricalVisual";
+import { CinematicStage } from "./visual/CinematicStage";
 import {
   AbsoluteFill,
   interpolate,
@@ -264,20 +265,39 @@ const subtitle = subtitles[subtitleIndex] ?? {
           marginTop: 80,
         }}
       >
-        {isElectricalTopic ? (
-              <ElectricalVisual
-                scene={{
-                  ...scene,
-                  cameraMove: isCameraMove(scene.cameraMove)
-                    ? scene.cameraMove
-                    : undefined,
-                }}
-                frame={localFrame}
-                durationFrames={scene.durationSec * FPS}
-              />
-            ) : (
-              <SceneVisual scene={scene} frame={localFrame} />
-            )}
+        <CinematicStage
+          frame={localFrame}
+          durationFrames={sceneFrames}
+          cameraMove={
+            isElectricalTopic
+              ? "static"
+              : isCameraMove(scene.cameraMove)
+                ? scene.cameraMove
+                : "dolly-in"
+          }
+          intensity={
+            typeof scene.cameraIntensity === "number"
+              ? scene.cameraIntensity
+              : 0.55
+          }
+          focusX={scene.cameraFocus?.x ?? 0.5}
+          focusY={scene.cameraFocus?.y ?? 0.5}
+        >
+          {isElectricalTopic ? (
+            <ElectricalVisual
+              scene={{
+                ...scene,
+                cameraMove: isCameraMove(scene.cameraMove)
+                  ? scene.cameraMove
+                  : undefined,
+              }}
+              frame={localFrame}
+              durationFrames={sceneFrames}
+            />
+          ) : (
+            <SceneVisual scene={scene} frame={localFrame} />
+          )}
+        </CinematicStage>
       </div>
 
       <div
