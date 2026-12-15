@@ -138,7 +138,7 @@ async function main() {
         }
       })
     });
-  } catch (error) {
+  } catch {
     throw new Error(
       "无法连接Ollama，请确认Ollama已经启动。"
     );
