@@ -108,7 +108,7 @@ const ClosingCard: React.FC = () => {
 };
 
 const Frame: React.FC = () => (
-  <div style={{ position: "absolute", left: 0, top: FRAME_TOP, width: W, height: FRAME_H, overflow: "hidden", background: C.bg }}>
+  <div style={{ position: "absolute", left: 0, top: FRAME_TOP, width: W, height: FRAME_H, overflow: "hidden", background: C.bg, filter: "contrast(1.06) saturate(1.05)" }}>
     <SceneTimeline />
     <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(111,216,240,0.026), rgba(16,28,40,0.028) 55%, rgba(224,179,108,0.03))", mixBlendMode: "soft-light", pointerEvents: "none" }} />
     <Vignette strength={0.5} />

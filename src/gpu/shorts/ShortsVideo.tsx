@@ -96,7 +96,7 @@ const FadeIn: React.FC = () => {
 
 export const GpuShorts: React.FC = () => (
   <AbsoluteFill style={{ backgroundColor: "#000" }}>
-    <div style={{ position: "absolute", left: 0, top: 0, width: SW, height: SH, overflow: "hidden", background: C.bg }}>
+    <div style={{ position: "absolute", left: 0, top: 0, width: SW, height: SH, overflow: "hidden", background: C.bg, filter: "contrast(1.06) saturate(1.05)" }}>
       <Timeline />
       <VGradient />
       <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(111,216,240,0.03), rgba(16,28,40,0.02) 55%, rgba(224,179,108,0.035))", mixBlendMode: "soft-light", pointerEvents: "none" }} />

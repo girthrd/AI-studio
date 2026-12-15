@@ -1,6 +1,7 @@
 import React, { useLayoutEffect, useMemo } from "react";
 import { ThreeCanvas } from "@remotion/three";
 import { useThree } from "@react-three/fiber";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import * as THREE from "three";
 import { C, FRAME_H, W, rand } from "./theme";
 
@@ -26,6 +27,24 @@ const CameraRig: React.FC<{ cam: Cam }> = ({ cam }) => {
   return null;
 };
 
+/** 环境反射：让金属有真实的渐变与高光，而不是死黑 */
+export const EnvLight: React.FC<{ intensity?: number }> = ({ intensity = 0.5 }) => {
+  const gl = useThree((state) => state.gl);
+  const scene = useThree((state) => state.scene);
+  useLayoutEffect(() => {
+    const pmrem = new THREE.PMREMGenerator(gl);
+    const env = pmrem.fromScene(new RoomEnvironment(), 0.04);
+    scene.environment = env.texture;
+    scene.environmentIntensity = intensity;
+    return () => {
+      scene.environment = null;
+      env.dispose();
+      pmrem.dispose();
+    };
+  }, [gl, scene, intensity]);
+  return null;
+};
+
 export const ThreeStage: React.FC<{
   cam: Cam;
   children: React.ReactNode;
@@ -33,7 +52,16 @@ export const ThreeStage: React.FC<{
   fog?: [number, number];
   width?: number;
   height?: number;
-}> = ({ cam, children, bg = C.bg, fog = [14, 34], width = W, height = FRAME_H }) => (
+  env?: number;
+}> = ({
+  cam,
+  children,
+  bg = C.bg,
+  fog = [14, 34],
+  width = W,
+  height = FRAME_H,
+  env = 0.16,
+}) => (
   <ThreeCanvas
     width={width}
     height={height}
@@ -45,6 +73,7 @@ export const ThreeStage: React.FC<{
     <color attach="background" args={[bg]} />
     <fog attach="fog" args={[bg, fog[0], fog[1]]} />
     <CameraRig cam={cam} />
+    <EnvLight intensity={env} />
     {children}
   </ThreeCanvas>
 );
@@ -57,7 +86,7 @@ export const StudioLights: React.FC<{
   fillColor?: string;
 }> = ({ keyIntensity = 2.1, rimColor = C.gold, rimIntensity = 26, fillColor = C.blue }) => (
   <>
-    <ambientLight intensity={0.42} />
+    <ambientLight intensity={0.14} />
     <directionalLight position={[4.2, 6.5, 5.4]} intensity={keyIntensity} color="#DCEBFF" />
     <directionalLight position={[-5.2, 2.4, 3.2]} intensity={0.65} color={fillColor} />
     <pointLight position={[-3.6, 1.1, -3.4]} intensity={rimIntensity} color={rimColor} distance={16} />
