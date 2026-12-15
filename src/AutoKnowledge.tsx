@@ -74,8 +74,8 @@ const detectThreeScene = (scene: Scene): ThreeSceneKind | null => {
   ].join(" ");
 
   if (/黑洞|black[ -]?hole|事件视界|吸积盘/i.test(text)) return "black-hole";
-  if (/原子|电子云|atomic structure|atom|原子核/i.test(text)) return "atom";
-  if (/星球|行星|太阳系|宇宙|星系|分子|细胞|dna|银河|地球|月球|planet|galaxy|molecule|cell|solar system/i.test(text)) {
+  if (/原子|电子云|atomic structure|atom\b|原子核/i.test(text)) return "atom";
+  if (/星球|行星|太阳系|宇宙|星系|分子|细胞|dna|银河|地球|月球|planet|galaxy|molecule|cell\b|solar system/i.test(text)) {
     return "generic";
   }
 
