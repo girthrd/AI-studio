@@ -2,9 +2,10 @@ import React, { useLayoutEffect, useMemo } from "react";
 import { AbsoluteFill } from "remotion";
 import { useThree } from "@react-three/fiber";
 import * as THREE from "three";
-import { C, FONT_MONO, FONT_SANS, SH, SW, progress, rand, tr } from "../../gpu/cinematic/theme";
+import { C, SH, SW, progress, rand, tr } from "../../gpu/cinematic/theme";
 import { DataStream, StageFloor, StudioLights, ThreeStage } from "../../gpu/cinematic/three";
-import { LithoCallout, LithoGradient, LithoScrim, LithoStat, LithoTitle } from "./ShortsOverlays";
+import { FONT_BODY, FONT_CODE, FONT_DISPLAY } from "./fonts";
+import { GRID, LithoCallout, LithoGradient, LithoScrim, LithoStat, LithoTitle } from "./ShortsOverlays";
 
 type ShotProps = { frame: number; dur: number };
 const SIZE = { width: SW, height: SH };
@@ -353,18 +354,45 @@ export const S1Hook: React.FC<ShotProps> = ({ frame, dur }) => {
         <CinemaEnv intensity={0.8} />
       </ThreeStage>
       <LithoGradient />
-      <div style={{ position: "absolute", left: 72, top: 150, opacity: titleIn, fontFamily: FONT_SANS, pointerEvents: "none" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <span style={{ width: 22, height: 1, background: "#9B8CFF", opacity: 0.75 }} />
-          <span style={{ color: "#DCD4FF", fontSize: 15, letterSpacing: 5 }}>EP.10 · LITHOGRAPHY</span>
+      <div
+        style={{
+          position: "absolute",
+          left: GRID.margin,
+          top: GRID.titleTop,
+          width: GRID.contentWidth,
+          opacity: titleIn,
+          transform: `translateY(${(1 - titleIn) * 16}px)`,
+          fontFamily: FONT_BODY,
+          pointerEvents: "none",
+        }}
+      >
+        <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+          <span style={{ width: 28, height: 1.5, background: "#9B8CFF", opacity: 0.8 }} />
+          <span style={{ color: "#DCD4FF", fontFamily: FONT_CODE, fontWeight: 500, fontSize: 15, letterSpacing: 4.2, lineHeight: 1, textTransform: "uppercase" }}>
+            EP.10 · LITHOGRAPHY
+          </span>
         </div>
-        <div style={{ color: C.white, fontSize: 60, lineHeight: 1.28, letterSpacing: 2, marginTop: 26, fontWeight: 600, textShadow: "0 6px 40px rgba(0,0,0,0.85)", whiteSpace: "pre-line" }}>
+        <div
+          style={{
+            color: "#F6F8FD",
+            fontFamily: FONT_DISPLAY,
+            fontSize: 58,
+            lineHeight: 1.34,
+            letterSpacing: 2.5,
+            marginTop: 26,
+            fontWeight: 600,
+            textShadow: "0 3px 0 rgba(0,0,0,0.22), 0 12px 40px rgba(0,0,0,0.86)",
+            whiteSpace: "pre-line",
+          }}
+        >
           {"三纳米\n不是刻出来的\n是光印出来的"}
         </div>
-        <div style={{ color: C.muted, fontSize: 13, letterSpacing: 3.2, marginTop: 22, fontFamily: FONT_MONO }}>PRINTED WITH LIGHT · 193 nm DUV</div>
+        <div style={{ color: "rgba(182,200,226,0.76)", fontFamily: FONT_CODE, fontWeight: 400, fontSize: 12.5, letterSpacing: 3.6, lineHeight: 1.4, marginTop: 20, textTransform: "uppercase" }}>
+          PRINTED WITH LIGHT · 193 nm DUV
+        </div>
       </div>
-      <LithoStat y={1330} value="3 nm" note="先进制程节点的图形尺度 · 以光刻为起点" color="#DCD4FF" opacity={tr(frame, dur * 0.34, dur * 0.56, 0, 1)} />
-      <LithoCallout x={72} y={1190} label="SILICON · PHOTORESIST" note="硅片与光刻胶，是光的画布" opacity={tr(frame, dur * 0.18, dur * 0.34, 0, 1)} />
+      <LithoStat y={1336} value="3 nm" note="先进制程节点的图形尺度 · 以光刻为起点" color="#DCD4FF" opacity={tr(frame, dur * 0.34, dur * 0.56, 0, 1)} />
+      <LithoCallout x={GRID.margin} y={1192} label="SILICON · PHOTORESIST" note="硅片与光刻胶，是光的画布" opacity={tr(frame, dur * 0.18, dur * 0.34, 0, 1)} />
     </Shell>
   );
 };
@@ -446,24 +474,24 @@ export const S2Chain: React.FC<ShotProps> = ({ frame, dur }) => {
             key={step.label}
             style={{
               position: "absolute",
-              left: 72,
-              top: 1170 + index * 78,
+              left: GRID.margin,
+              top: 1168 + index * 80,
               display: "flex",
               alignItems: "baseline",
-              gap: 16,
+              gap: 18,
               opacity: on,
               transform: `translateX(${(1 - on) * 22}px)`,
-              fontFamily: FONT_SANS,
+              fontFamily: FONT_BODY,
               pointerEvents: "none",
             }}
           >
-            <span style={{ color: step.color, fontSize: 14, letterSpacing: 2, fontFamily: FONT_MONO, width: 34 }}>0{index + 1}</span>
-            <span style={{ color: C.white, fontSize: 28, letterSpacing: 2 }}>{step.label}</span>
-            <span style={{ color: C.muted, fontSize: 15, letterSpacing: 1.2 }}>{step.note}</span>
+            <span style={{ color: step.color, fontFamily: FONT_CODE, fontWeight: 500, fontSize: 13, letterSpacing: 2, width: 32 }}>0{index + 1}</span>
+            <span style={{ color: "#F6F8FD", fontFamily: FONT_BODY, fontWeight: 500, fontSize: 27, letterSpacing: 2.5 }}>{step.label}</span>
+            <span style={{ color: "rgba(214,227,244,0.86)", fontFamily: FONT_BODY, fontWeight: 400, fontSize: 15, letterSpacing: 1.2 }}>{step.note}</span>
           </div>
         );
       })}
-      <div style={{ position: "absolute", left: 72, top: 1510, opacity: progress(frame, dur * 0.76, dur * 0.88), color: C.dim, fontSize: 13, letterSpacing: 1.4, fontFamily: FONT_SANS }}>
+      <div style={{ position: "absolute", left: GRID.margin, top: 1504, opacity: progress(frame, dur * 0.76, dur * 0.88), color: "rgba(182,200,226,0.6)", fontFamily: FONT_BODY, fontWeight: 400, fontSize: 13.5, letterSpacing: 1.6 }}>
         四大工艺循环往复 · 光刻决定每一层的图形基准
       </div>
     </Shell>
@@ -555,8 +583,8 @@ export const S3Coat: React.FC<ShotProps> = ({ frame, dur }) => {
       </ThreeStage>
       <LithoGradient />
       <LithoTitle index="03 / SPIN COATING" title={"旋转涂覆\n百纳米厚的均匀薄膜"} subtitle="SPIN COAT · SOFT BAKE" opacity={tr(frame, 6, 28, 0, 1)} />
-      <LithoStat y={1180} value="~100 nm" note="光刻胶膜厚量级 · 随工艺与胶种不同" opacity={progress(frame, dur * 0.3, dur * 0.42)} />
-      <LithoCallout x={72} y={1310} label="SOFT BAKE" note="加热让溶剂挥发，薄膜定型" color={L.copper} opacity={progress(frame, dur * 0.6, dur * 0.72)} />
+      <LithoStat y={1184} value="~100 nm" note="光刻胶膜厚量级 · 随工艺与胶种不同" opacity={progress(frame, dur * 0.3, dur * 0.42)} />
+      <LithoCallout x={GRID.margin} y={1312} label="SOFT BAKE" note="加热让溶剂挥发，薄膜定型" color={L.copper} opacity={progress(frame, dur * 0.6, dur * 0.72)} />
     </Shell>
   );
 };
@@ -634,8 +662,8 @@ export const S4Duv: React.FC<ShotProps> = ({ frame, dur }) => {
       <LithoGradient />
       <LithoScrim />
       <LithoTitle index="04 / DUV & RETICLE" title={"193 纳米深紫外光\n穿过透射式掩模"} subtitle="TRANSMISSIVE RETICLE · AERIAL IMAGE" opacity={tr(frame, 6, 28, 0, 1)} />
-      <LithoStat y={1150} value="193 nm" note="ArF 深紫外准分子激光波长" color="#DCD4FF" opacity={progress(frame, dur * 0.12, dur * 0.26)} />
-      <LithoCallout x={72} y={1290} label="RETICLE · 掩模" note="透明石英 + 铬吸收层，把设计版图编码成明暗光场" opacity={progress(frame, dur * 0.42, dur * 0.56)} />
+      <LithoStat y={1152} value="193 nm" note="ArF 深紫外准分子激光波长" color="#DCD4FF" opacity={progress(frame, dur * 0.12, dur * 0.26)} />
+      <LithoCallout x={GRID.margin} y={1296} label="RETICLE · 掩模" note="透明石英 + 铬吸收层，把设计版图编码成明暗光场" opacity={progress(frame, dur * 0.42, dur * 0.56)} />
     </Shell>
   );
 };
@@ -734,10 +762,10 @@ export const S5Optics: React.FC<ShotProps> = ({ frame, dur }) => {
       <LithoGradient />
       <LithoScrim />
       <LithoTitle index="05 / PROJECTION OPTICS" title={"高精度镜头组\n按 4:1 缩小成像"} subtitle="PROJECTION LENS · IMMERSION" opacity={tr(frame, 6, 28, 0, 1)} />
-      <LithoStat y={1130} value="4 : 1" note="掩模图形经投影物镜缩小四倍" opacity={progress(frame, dur * 0.1, dur * 0.24)} />
+      <LithoStat y={1128} value="4 : 1" note="掩模图形经投影物镜缩小四倍" opacity={progress(frame, dur * 0.1, dur * 0.24)} />
       <LithoStat y={1240} value="NA 1.35" note="浸没式光刻 · 以水替代空气提高数值孔径" color={L.cyanHot} opacity={progress(frame, dur * 0.54, dur * 0.68)} />
-      <LithoCallout x={72} y={1380} label="IMMERSION WATER" note="水折射率约 1.44 · 让更细的线条成为可能" color={L.water} opacity={progress(frame, dur * 0.62, dur * 0.76)} />
-      <div style={{ position: "absolute", left: 72, top: 1490, opacity: tr(frame, dur * 0.8, dur * 0.9, 0, 1), color: C.dim, fontSize: 13, letterSpacing: 1.4, fontFamily: FONT_SANS }}>
+      <LithoCallout x={GRID.margin} y={1384} label="IMMERSION WATER" note="水折射率约 1.44 · 让更细的线条成为可能" color={L.water} opacity={progress(frame, dur * 0.62, dur * 0.76)} />
+      <div style={{ position: "absolute", left: GRID.margin, top: 1488, opacity: tr(frame, dur * 0.8, dur * 0.9, 0, 1), color: "rgba(182,200,226,0.6)", fontFamily: FONT_BODY, fontWeight: 400, fontSize: 13.5, letterSpacing: 1.6 }}>
         数值孔径示意 · 实际光学系统由数十片镜片组成
       </div>
     </Shell>
@@ -826,8 +854,8 @@ export const S6Develop: React.FC<ShotProps> = ({ frame, dur }) => {
       <LithoGradient />
       <LithoScrim />
       <LithoTitle index="06 / DEVELOPMENT" title={"显影之后\n图形留在硅片上"} subtitle="POST-EXPOSURE BAKE · DEVELOP" opacity={tr(frame, 6, 28, 0, 1)} />
-      <LithoStat y={1130} value="PEB → DEVELOP" note="后烘后送入显影液，曝光区域溶解" opacity={progress(frame, dur * 0.1, dur * 0.24)} />
-      <LithoCallout x={72} y={1300} label="POSITIVE RESIST" note="正性光刻胶：见光分解，显影后留下未曝光图形" opacity={progress(frame, dur * 0.42, dur * 0.56)} />
+      <LithoStat y={1128} value="PEB → DEVELOP" note="后烘后送入显影液，曝光区域溶解" opacity={progress(frame, dur * 0.1, dur * 0.24)} />
+      <LithoCallout x={GRID.margin} y={1304} label="POSITIVE RESIST" note="正性光刻胶：见光分解，显影后留下未曝光图形" opacity={progress(frame, dur * 0.42, dur * 0.56)} />
     </Shell>
   );
 };
@@ -932,9 +960,9 @@ export const S7Stack: React.FC<ShotProps> = ({ frame, dur }) => {
       <LithoGradient />
       <LithoScrim />
       <LithoTitle index="07 / TRANSFER & STACK" title={"图形转移，循环百次\n堆叠出多层互连"} subtitle="ETCH · IMPLANT · STRIP · REPEAT" opacity={tr(frame, 6, 28, 0, 1) * (1 - progress(frame, dur * 0.74, dur * 0.84))} />
-      <LithoCallout x={72} y={1080} label="ETCH / IMPLANT" note="把图形转移到材料里" opacity={progress(frame, dur * 0.05, dur * 0.15) * (1 - progress(frame, dur * 0.2, dur * 0.26))} />
-      <LithoCallout x={72} y={1080} label="STRIP · 去胶" note="光刻胶移除，结构保留下来" color={L.ice} opacity={progress(frame, dur * 0.22, dur * 0.3) * (1 - progress(frame, dur * 0.38, dur * 0.44))} />
-      <LithoCallout x={72} y={1080} label="MULTI-LAYER INTERCONNECT" note="介质层与铜布线逐层堆叠，通孔垂直互连" color={L.copper} opacity={progress(frame, dur * 0.44, dur * 0.54) * (1 - progress(frame, dur * 0.68, dur * 0.74))} />
+      <LithoCallout x={GRID.margin} y={1080} label="ETCH / IMPLANT" note="把图形转移到材料里" opacity={progress(frame, dur * 0.05, dur * 0.15) * (1 - progress(frame, dur * 0.2, dur * 0.26))} />
+      <LithoCallout x={GRID.margin} y={1080} label="STRIP · 去胶" note="光刻胶移除，结构保留下来" color={L.ice} opacity={progress(frame, dur * 0.22, dur * 0.3) * (1 - progress(frame, dur * 0.38, dur * 0.44))} />
+      <LithoCallout x={GRID.margin} y={1080} label="MULTI-LAYER INTERCONNECT" note="介质层与铜布线逐层堆叠，通孔垂直互连" color={L.copper} opacity={progress(frame, dur * 0.44, dur * 0.54) * (1 - progress(frame, dur * 0.68, dur * 0.74))} />
       <div
         style={{
           position: "absolute",
@@ -950,22 +978,22 @@ export const S7Stack: React.FC<ShotProps> = ({ frame, dur }) => {
       <div
         style={{
           position: "absolute",
-          left: 72,
-          right: 72,
-          top: 1260,
+          left: GRID.margin,
+          right: GRID.margin,
+          top: 1264,
           opacity: progress(frame, dur * 0.74, dur * 0.84),
           transform: `translateY(${(1 - progress(frame, dur * 0.74, dur * 0.84)) * 18}px)`,
-          fontFamily: FONT_SANS,
+          fontFamily: FONT_BODY,
           pointerEvents: "none",
         }}
       >
-        <div style={{ width: 42, height: 1, background: "#9B8CFF", opacity: 0.8 }} />
-        <div style={{ color: C.white, fontSize: 38, lineHeight: 1.42, letterSpacing: 1.4, marginTop: 18, textShadow: "0 4px 26px rgba(0,0,0,0.9)" }}>
+        <div style={{ width: 56, height: 1.5, background: "#9B8CFF", opacity: 0.8 }} />
+        <div style={{ color: "#F6F8FD", fontFamily: FONT_DISPLAY, fontWeight: 600, fontSize: 40, lineHeight: 1.46, letterSpacing: 2, marginTop: 20, textShadow: "0 12px 40px rgba(0,0,0,0.86)" }}>
           光刻，决定集成度与良率
           <br />
           的核心环节
         </div>
-        <div style={{ color: C.muted, fontSize: 13, letterSpacing: 2.6, marginTop: 14, fontFamily: FONT_MONO }}>LITHOGRAPHY · THE HEART OF SEMICONDUCTOR MANUFACTURING</div>
+        <div style={{ color: "rgba(182,200,226,0.72)", fontFamily: FONT_CODE, fontWeight: 400, fontSize: 12, letterSpacing: 3, marginTop: 18, lineHeight: 1.4 }}>LITHOGRAPHY · THE HEART OF SEMICONDUCTOR MANUFACTURING</div>
       </div>
     </Shell>
   );

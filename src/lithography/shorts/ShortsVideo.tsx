@@ -3,6 +3,7 @@ import { AbsoluteFill, Sequence, interpolate, useCurrentFrame } from "remotion";
 import { END_CARD_FRAMES, SCENES, TOTAL_FRAMES } from "../../generated/lithographyShortsTiming";
 import { SH, SW, clampOpt } from "../../gpu/cinematic/theme";
 import { FilmGrain, Vignette } from "../../gpu/cinematic/overlays";
+import { useLithoFonts } from "./fonts";
 import { LithoChapter, LithoEndCard, LithoLightLeak, LithoProgress, LithoSubtitles } from "./ShortsOverlays";
 import { L, S1Hook, S2Chain, S3Coat, S4Duv, S5Optics, S6Develop, S7Stack } from "./ShortsShots";
 
@@ -137,7 +138,12 @@ const FilmGradeDefs: React.FC = () => (
   </svg>
 );
 
-export const LithographyShorts: React.FC = () => (
+export const LithographyShorts: React.FC = () => {
+  const fontsReady = useLithoFonts();
+  if (!fontsReady) {
+    return <AbsoluteFill style={{ backgroundColor: "#000" }} />;
+  }
+  return (
   <AbsoluteFill style={{ backgroundColor: "#000" }}>
     <FilmGradeDefs />
     <div style={{ position: "absolute", left: 0, top: 0, width: SW, height: SH, overflow: "hidden", background: L.bg, filter: "url(#litho-film-grade) contrast(1.05) saturate(1.04)" }}>
@@ -153,7 +159,8 @@ export const LithographyShorts: React.FC = () => (
     </div>
     <ClosingCard />
   </AbsoluteFill>
-);
+  );
+};
 
 export const LITHOGRAPHY_SHORTS_FRAMES = TOTAL_FRAMES + END_CARD_FRAMES;
 export const LITHOGRAPHY_SHORTS_FPS = FPS;
