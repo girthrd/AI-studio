@@ -21,3 +21,12 @@ public/generated/*/raw/
 # Local source backups (keep them on disk)
 *.backup.tsx
 *-backup.tsx
+
+# Third-party integrations (external repos, not committed)
+integrations/
+
+# VoiceStudio local TTS environment
+.venv-voice/
+
+# MuAPI access key (local secret)
+.muapi-key
