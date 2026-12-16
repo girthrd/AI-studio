@@ -45,6 +45,45 @@ export const EnvLight: React.FC<{ intensity?: number }> = ({ intensity = 0.5 }) 
   return null;
 };
 
+/** 渲染器配置：可选 ACES 色调映射 + 真实阴影贴图 */
+const RendererConfig: React.FC<{ shadows?: boolean; exposure?: number; filmic?: boolean }> = ({
+  shadows = false,
+  exposure = 1,
+  filmic = false,
+}) => {
+  const gl = useThree((state) => state.gl);
+  useLayoutEffect(() => {
+    gl.toneMapping = filmic ? THREE.ACESFilmicToneMapping : THREE.NoToneMapping;
+    gl.toneMappingExposure = exposure;
+    gl.outputColorSpace = THREE.SRGBColorSpace;
+    gl.shadowMap.enabled = shadows;
+    gl.shadowMap.type = THREE.PCFSoftShadowMap;
+  }, [gl, shadows, exposure, filmic]);
+  return null;
+};
+
+/** 自动为实体材质开启投射/接收阴影，跳过光束、粒子与透射玻璃 */
+const ShadowSetup: React.FC<{ enabled?: boolean }> = ({ enabled = false }) => {
+  const scene = useThree((state) => state.scene);
+  useLayoutEffect(() => {
+    if (!enabled) return;
+    scene.traverse((obj) => {
+      const mesh = obj as THREE.Mesh;
+      if (!mesh.isMesh || !mesh.material) return;
+      const mat = (Array.isArray(mesh.material) ? mesh.material[0] : mesh.material) as THREE.Material & {
+        opacity?: number;
+        transmission?: number;
+        wireframe?: boolean;
+      };
+      const additive = mat.blending === THREE.AdditiveBlending;
+      const seeThrough = (mat.transmission ?? 0) > 0.2 || (Boolean(mat.transparent) && (mat.opacity ?? 1) < 0.08);
+      mesh.castShadow = !additive && !seeThrough && !mat.wireframe;
+      mesh.receiveShadow = !additive;
+    });
+  });
+  return null;
+};
+
 export const ThreeStage: React.FC<{
   cam: Cam;
   children: React.ReactNode;
@@ -53,6 +92,9 @@ export const ThreeStage: React.FC<{
   width?: number;
   height?: number;
   env?: number;
+  shadows?: boolean;
+  exposure?: number;
+  filmic?: boolean;
 }> = ({
   cam,
   children,
@@ -61,6 +103,9 @@ export const ThreeStage: React.FC<{
   width = W,
   height = FRAME_H,
   env = 0.16,
+  shadows = false,
+  exposure = 1,
+  filmic = false,
 }) => (
   <ThreeCanvas
     width={width}
@@ -72,9 +117,11 @@ export const ThreeStage: React.FC<{
   >
     <color attach="background" args={[bg]} />
     <fog attach="fog" args={[bg, fog[0], fog[1]]} />
+    <RendererConfig shadows={shadows} exposure={exposure} filmic={filmic} />
     <CameraRig cam={cam} />
     <EnvLight intensity={env} />
     {children}
+    <ShadowSetup enabled={shadows} />
   </ThreeCanvas>
 );
 
@@ -87,7 +134,22 @@ export const StudioLights: React.FC<{
 }> = ({ keyIntensity = 2.1, rimColor = C.gold, rimIntensity = 26, fillColor = C.blue }) => (
   <>
     <ambientLight intensity={0.14} />
-    <directionalLight position={[4.2, 6.5, 5.4]} intensity={keyIntensity} color="#DCEBFF" />
+    <directionalLight
+      castShadow
+      position={[4.2, 6.5, 5.4]}
+      intensity={keyIntensity}
+      color="#DCEBFF"
+      shadow-mapSize-width={2048}
+      shadow-mapSize-height={2048}
+      shadow-camera-left={-5.5}
+      shadow-camera-right={5.5}
+      shadow-camera-top={5.5}
+      shadow-camera-bottom={-5.5}
+      shadow-camera-near={0.5}
+      shadow-camera-far={26}
+      shadow-bias={-0.0004}
+      shadow-normalBias={0.035}
+    />
     <directionalLight position={[-5.2, 2.4, 3.2]} intensity={0.65} color={fillColor} />
     <pointLight position={[-3.6, 1.1, -3.4]} intensity={rimIntensity} color={rimColor} distance={16} />
     <pointLight position={[2.9, -1.3, 3.1]} intensity={3} color={C.cyan} distance={11} />

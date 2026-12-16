@@ -336,6 +336,9 @@ export const S1Hook: React.FC<ShotProps> = ({ frame, dur }) => {
         {...SIZE}
         bg={L.bg}
         env={0.34}
+        shadows
+        filmic
+        exposure={1.05}
         cam={{ pos: [Math.sin(-0.55 + push * 0.32) * (5.9 - push * 0.8) + 0.45, 2.15 - push * 0.25, Math.cos(-0.55 + push * 0.32) * (5.9 - push * 0.8)], look: [0, 0.05, 0], fov: 43 }}
       >
         <StudioLights keyIntensity={1.6} rimColor={L.violet} rimIntensity={28} fillColor={L.violetDeep} />
@@ -411,6 +414,9 @@ export const S2Chain: React.FC<ShotProps> = ({ frame, dur }) => {
         {...SIZE}
         bg={L.bg}
         env={0.34}
+        shadows
+        filmic
+        exposure={1.05}
         cam={{ pos: [Math.sin(-0.6 + push * 0.42) * (5.8 - push * 0.45) + 0.35, 2.55 - push * 0.35, Math.cos(-0.6 + push * 0.42) * (5.8 - push * 0.45)], look: [0, 0.32, 0], fov: 43 }}
       >
         <StudioLights keyIntensity={1.8} rimColor={L.violet} rimIntensity={22} fillColor={L.violetDeep} />
@@ -512,6 +518,9 @@ export const S3Coat: React.FC<ShotProps> = ({ frame, dur }) => {
         {...SIZE}
         bg={L.bg}
         env={0.34}
+        shadows
+        filmic
+        exposure={1.05}
         cam={{ pos: [Math.sin(0.35 - push * 0.25) * (5.6 - push * 0.4) + 0.5, 2.65 - push * 0.3, Math.cos(0.35 - push * 0.25) * (5.6 - push * 0.4)], look: [0, 0.42, 0], fov: 43 }}
       >
         <StudioLights keyIntensity={1.7} rimColor={bake > 0.1 ? L.copper : L.violet} rimIntensity={20 + bake * 14} fillColor={L.violetDeep} />
@@ -603,6 +612,9 @@ export const S4Duv: React.FC<ShotProps> = ({ frame, dur }) => {
         {...SIZE}
         bg={L.bg}
         env={0.34}
+        shadows
+        filmic
+        exposure={1.05}
         cam={{ pos: [Math.sin(0.42 - push * 0.18) * (5.05 - push * 0.85), 1.75 - push * 1.05, Math.cos(0.42 - push * 0.18) * (5.05 - push * 0.85)], look: [0, 0.34 - push * 0.27, 0], fov: 43 }}
       >
         <StudioLights keyIntensity={1.6} rimColor={L.violet} rimIntensity={24} fillColor={L.violetDeep} />
@@ -688,6 +700,9 @@ export const S5Optics: React.FC<ShotProps> = ({ frame, dur }) => {
         {...SIZE}
         bg={L.bg}
         env={0.34}
+        shadows
+        filmic
+        exposure={1.05}
         cam={{ pos: [Math.sin(0.36 - push * 0.25) * (4.75 - push * 0.7), camY, Math.cos(0.36 - push * 0.25) * (4.75 - push * 0.7)], look: [0, lookY, 0], fov: 43 }}
       >
         <StudioLights keyIntensity={1.5} rimColor={L.violet} rimIntensity={18} fillColor={L.water} />
@@ -785,6 +800,9 @@ export const S6Develop: React.FC<ShotProps> = ({ frame, dur }) => {
         {...SIZE}
         bg={L.bg}
         env={0.34}
+        shadows
+        filmic
+        exposure={1.05}
         cam={{ pos: [Math.sin(0.28 - push * 0.2) * (5.15 - push * 0.65), 1.95 - push * 0.35, Math.cos(0.28 - push * 0.2) * (5.15 - push * 0.65)], look: [0, -0.3, 0], fov: 42 }}
       >
         <StudioLights keyIntensity={1.8} rimColor={L.violet} rimIntensity={22} fillColor={L.water} />
@@ -878,6 +896,9 @@ export const S7Stack: React.FC<ShotProps> = ({ frame, dur }) => {
         {...SIZE}
         bg={L.bg}
         env={0.34}
+        shadows
+        filmic
+        exposure={1.05}
         cam={{ pos: [Math.sin(camAngle) * dist, camY, Math.cos(camAngle) * dist], look: [0, lookY, 0], fov: 43 }}
       >
         <StudioLights keyIntensity={1.7} rimColor={L.copper} rimIntensity={22} fillColor={L.violetDeep} />
