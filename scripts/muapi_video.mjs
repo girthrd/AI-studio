@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* global FormData, Blob, setTimeout */
 /**
  * MuAPI / Open-Generative-AI 视频模型调用脚本。
  *

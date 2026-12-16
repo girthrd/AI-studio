@@ -1,6 +1,5 @@
 import React from "react";
-import { Audio } from "@remotion/media";
-import { AbsoluteFill, Sequence, interpolate, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Sequence, interpolate, useCurrentFrame } from "remotion";
 import { END_CARD_FRAMES, SCENES, TOTAL_FRAMES } from "../../generated/gpuCinematicTiming";
 import { C, FONT_SANS, FRAME_H, FRAME_TOP, H, W, clampOpt, tr } from "./theme";
 import { ChapterMark, EndCard, FilmGrain, Subtitles, Vignette } from "./overlays";
@@ -90,17 +89,6 @@ const ChapterTrack: React.FC = () => {
   return <ChapterMark index={current.id} total={SCENES.length} chapter={current.chapter} opacity={opacity} />;
 };
 
-const AudioTimeline: React.FC = () => (
-  <>
-    {SCENES.map((scene) => (
-      <Sequence key={`audio-${scene.id}`} from={scene.startFrame} durationInFrames={scene.zhFrames} name={`配音 ${scene.id}`}>
-        <Audio src={staticFile(scene.zhAudio)} />
-      </Sequence>
-    ))}
-    <Audio src={staticFile("generated/gpu-cinematic/bed.wav")} volume={0.2} />
-  </>
-);
-
 const ClosingCard: React.FC = () => {
   const frame = useCurrentFrame();
   if (frame < TOTAL_FRAMES) return null;
@@ -130,7 +118,6 @@ export const GpuCinematic: React.FC = () => (
     </div>
     <div style={{ position: "absolute", left: 0, top: 0, width: W, height: FRAME_TOP, display: "flex", alignItems: "center", paddingLeft: 60, color: "rgba(143,162,180,0.34)", fontSize: 10, letterSpacing: 5, fontFamily: FONT_SANS }} />
     <ClosingCard />
-    <AudioTimeline />
   </AbsoluteFill>
 );
 

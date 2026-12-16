@@ -2,7 +2,6 @@ import React from "react";
 import {
   AbsoluteFill,
   Img,
-  Audio,
   Sequence,
   interpolate,
   staticFile,
@@ -163,7 +162,7 @@ const ChapterMark: React.FC<{ frame: number }> = ({ frame }) => {
   );
   if (!current) return null;
   const local = frame - current.startFrame;
-  const opacity = interpolate(local, [0, 18, current.zhFrames - 10, current.zhFrames + 24], [0, 0.62, 0.62, 0], clampOpt);
+  const opacity = interpolate(local, [0, 18, current.durationFrames - 30, current.durationFrames - 6], [0, 0.62, 0.62, 0], clampOpt);
 
   return (
     <div
@@ -421,18 +420,6 @@ export const SemiconductorCinematic: React.FC = () => {
         }}
       />
 
-      {SCENES.map((scene) => (
-        <Sequence
-          key={`audio-${scene.id}`}
-          from={scene.startFrame}
-          durationInFrames={scene.zhFrames}
-          name={`配音 ${scene.id}`}
-        >
-          <Audio src={staticFile(scene.zhAudio)} />
-        </Sequence>
-      ))}
-
-      <Audio src={staticFile("generated/semiconductor-cinematic/bed.wav")} volume={0.2} />
     </AbsoluteFill>
   );
 };

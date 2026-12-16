@@ -1,6 +1,5 @@
 import React from "react";
-import { Audio } from "@remotion/media";
-import { AbsoluteFill, Sequence, interpolate, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Sequence, interpolate, useCurrentFrame } from "remotion";
 import { END_CARD_FRAMES, SCENES, TOTAL_FRAMES } from "../../generated/gpuCinematicTiming";
 import { C, SH, SW, clampOpt } from "../cinematic/theme";
 import { EndCard, FilmGrain, Vignette } from "../cinematic/overlays";
@@ -71,17 +70,6 @@ const ChapterTrack: React.FC = () => {
   return <VChapter index={current.id} total={SCENES.length} chapter={current.chapter} opacity={opacity} />;
 };
 
-const AudioTimeline: React.FC = () => (
-  <>
-    {SCENES.map((scene) => (
-      <Sequence key={`audio-${scene.id}`} from={scene.startFrame} durationInFrames={scene.zhFrames} name={`配音 ${scene.id}`}>
-        <Audio src={staticFile(scene.zhAudio)} />
-      </Sequence>
-    ))}
-    <Audio src={staticFile("generated/gpu-cinematic/bed.wav")} volume={0.2} />
-  </>
-);
-
 const ClosingCard: React.FC = () => {
   const frame = useCurrentFrame();
   if (frame < TOTAL_FRAMES) return null;
@@ -107,7 +95,6 @@ export const GpuShorts: React.FC = () => (
       <FadeIn />
     </div>
     <ClosingCard />
-    <AudioTimeline />
   </AbsoluteFill>
 );
 

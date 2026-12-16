@@ -1,4 +1,4 @@
-// 由 scripts/gpu_cinematic_voice.py 自动生成
+// 场景与字幕时间轴（纯画面版，无语音字段）
 export const SCENES = [
   {
     "id": 1,
@@ -24,8 +24,6 @@ export const SCENES = [
         "endFrame": 304
       }
     ],
-    "zhAudio": "generated/gpu-cinematic/zh_01.mp3",
-    "zhFrames": 304,
     "durationFrames": 309,
     "startFrame": 0
   },
@@ -53,8 +51,6 @@ export const SCENES = [
         "endFrame": 402
       }
     ],
-    "zhAudio": "generated/gpu-cinematic/zh_02.mp3",
-    "zhFrames": 402,
     "durationFrames": 408,
     "startFrame": 309
   },
@@ -82,8 +78,6 @@ export const SCENES = [
         "endFrame": 352
       }
     ],
-    "zhAudio": "generated/gpu-cinematic/zh_03.mp3",
-    "zhFrames": 352,
     "durationFrames": 357,
     "startFrame": 717
   },
@@ -111,8 +105,6 @@ export const SCENES = [
         "endFrame": 400
       }
     ],
-    "zhAudio": "generated/gpu-cinematic/zh_04.mp3",
-    "zhFrames": 400,
     "durationFrames": 406,
     "startFrame": 1074
   },
@@ -140,8 +132,6 @@ export const SCENES = [
         "endFrame": 403
       }
     ],
-    "zhAudio": "generated/gpu-cinematic/zh_05.mp3",
-    "zhFrames": 403,
     "durationFrames": 410,
     "startFrame": 1480
   },
@@ -169,8 +159,6 @@ export const SCENES = [
         "endFrame": 333
       }
     ],
-    "zhAudio": "generated/gpu-cinematic/zh_06.mp3",
-    "zhFrames": 333,
     "durationFrames": 339,
     "startFrame": 1890
   },
@@ -198,8 +186,6 @@ export const SCENES = [
         "endFrame": 399
       }
     ],
-    "zhAudio": "generated/gpu-cinematic/zh_07.mp3",
-    "zhFrames": 399,
     "durationFrames": 405,
     "startFrame": 2229
   }

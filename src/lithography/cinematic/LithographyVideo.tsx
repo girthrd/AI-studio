@@ -1,5 +1,4 @@
 import React from "react";
-import { Audio } from "@remotion/media";
 import { AbsoluteFill, Img, Sequence, interpolate, staticFile, useCurrentFrame } from "remotion";
 import { END_CARD_FRAMES, SCENES, TOTAL_FRAMES } from "../../generated/lithographyCinematicTiming";
 import { Shot1Hook } from "./Shot1Hook";
@@ -98,7 +97,7 @@ const ChapterMark: React.FC = () => {
   const current = SCENES.find((s) => frame >= s.startFrame && frame < s.startFrame + s.durationFrames);
   if (!current) return null;
   const local = frame - current.startFrame;
-  const opacity = interpolate(local, [0, 18, current.zhFrames - 8, current.zhFrames + 18], [0, 0.56, 0.56, 0], clampOpt);
+  const opacity = interpolate(local, [0, 18, current.durationFrames - 28, current.durationFrames - 6], [0, 0.56, 0.56, 0], clampOpt);
   return (
     <div style={{ position: "absolute", left: 76, bottom: 50, display: "flex", alignItems: "center", gap: 13, opacity, fontFamily: FONT_SANS, pointerEvents: "none" }}>
       <span style={{ color: C.muted, fontSize: 11, letterSpacing: 3 }}>{String(current.id).padStart(2, "0")} / 10</span>
@@ -157,23 +156,11 @@ const VisualFrame: React.FC = () => (
   </div>
 );
 
-const AudioTimeline: React.FC = () => (
-  <>
-    {SCENES.map((scene) => (
-      <Sequence key={`audio-${scene.id}`} from={scene.startFrame} durationInFrames={scene.zhFrames} name={`配音 ${scene.id}`}>
-        <Audio src={staticFile(scene.zhAudio)} />
-      </Sequence>
-    ))}
-    <Audio src={staticFile("generated/lithography-cinematic/bed.wav")} volume={0.18} />
-  </>
-);
-
 export const LithographyCinematic: React.FC = () => (
   <AbsoluteFill style={{ backgroundColor: "#000" }}>
     <VisualFrame />
     <div style={{ position: "absolute", left: 0, top: 0, width: W, height: FRAME_TOP, background: "#000" }} />
     <div style={{ position: "absolute", left: 0, top: FRAME_TOP + FRAME_H, width: W, height: H - FRAME_TOP - FRAME_H, background: "#000" }} />
-    <AudioTimeline />
   </AbsoluteFill>
 );
 

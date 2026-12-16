@@ -1,4 +1,4 @@
-// 由 scripts/lithography_cinematic_voice.py 自动生成
+// 场景与字幕时间轴（纯画面版，无语音字段）
 export const SCENES = [
   {
     "id": 1,
@@ -24,8 +24,6 @@ export const SCENES = [
         "endFrame": 522
       }
     ],
-    "zhAudio": "generated/lithography-cinematic/zh_01.mp3",
-    "zhFrames": 522,
     "durationFrames": 550,
     "startFrame": 0
   },
@@ -53,8 +51,6 @@ export const SCENES = [
         "endFrame": 583
       }
     ],
-    "zhAudio": "generated/lithography-cinematic/zh_02.mp3",
-    "zhFrames": 583,
     "durationFrames": 611,
     "startFrame": 550
   },
@@ -82,8 +78,6 @@ export const SCENES = [
         "endFrame": 567
       }
     ],
-    "zhAudio": "generated/lithography-cinematic/zh_03.mp3",
-    "zhFrames": 567,
     "durationFrames": 595,
     "startFrame": 1161
   },
@@ -111,8 +105,6 @@ export const SCENES = [
         "endFrame": 471
       }
     ],
-    "zhAudio": "generated/lithography-cinematic/zh_04.mp3",
-    "zhFrames": 471,
     "durationFrames": 499,
     "startFrame": 1756
   },
@@ -140,8 +132,6 @@ export const SCENES = [
         "endFrame": 538
       }
     ],
-    "zhAudio": "generated/lithography-cinematic/zh_05.mp3",
-    "zhFrames": 538,
     "durationFrames": 566,
     "startFrame": 2255
   },
@@ -169,8 +159,6 @@ export const SCENES = [
         "endFrame": 560
       }
     ],
-    "zhAudio": "generated/lithography-cinematic/zh_06.mp3",
-    "zhFrames": 560,
     "durationFrames": 588,
     "startFrame": 2821
   },
@@ -198,8 +186,6 @@ export const SCENES = [
         "endFrame": 441
       }
     ],
-    "zhAudio": "generated/lithography-cinematic/zh_07.mp3",
-    "zhFrames": 441,
     "durationFrames": 469,
     "startFrame": 3409
   },
@@ -227,8 +213,6 @@ export const SCENES = [
         "endFrame": 499
       }
     ],
-    "zhAudio": "generated/lithography-cinematic/zh_08.mp3",
-    "zhFrames": 499,
     "durationFrames": 527,
     "startFrame": 3878
   },
@@ -256,8 +240,6 @@ export const SCENES = [
         "endFrame": 556
       }
     ],
-    "zhAudio": "generated/lithography-cinematic/zh_09.mp3",
-    "zhFrames": 556,
     "durationFrames": 584,
     "startFrame": 4405
   },
@@ -285,8 +267,6 @@ export const SCENES = [
         "endFrame": 705
       }
     ],
-    "zhAudio": "generated/lithography-cinematic/zh_10.mp3",
-    "zhFrames": 705,
     "durationFrames": 733,
     "startFrame": 4989
   }

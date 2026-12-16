@@ -1,4 +1,4 @@
-// 由 scripts/semiconductor_cinematic_voice.py 自动生成
+// 场景与字幕时间轴（纯画面版，无语音字段）
 export const SCENES = [
   {
     "id": 1,
@@ -18,8 +18,6 @@ export const SCENES = [
         "endFrame": 275
       }
     ],
-    "zhAudio": "generated/semiconductor-cinematic/zh_01.mp3",
-    "zhFrames": 275,
     "durationFrames": 309,
     "startFrame": 0
   },
@@ -41,8 +39,6 @@ export const SCENES = [
         "endFrame": 366
       }
     ],
-    "zhAudio": "generated/semiconductor-cinematic/zh_02.mp3",
-    "zhFrames": 366,
     "durationFrames": 400,
     "startFrame": 309
   },
@@ -64,8 +60,6 @@ export const SCENES = [
         "endFrame": 303
       }
     ],
-    "zhAudio": "generated/semiconductor-cinematic/zh_03.mp3",
-    "zhFrames": 303,
     "durationFrames": 337,
     "startFrame": 709
   },
@@ -87,8 +81,6 @@ export const SCENES = [
         "endFrame": 463
       }
     ],
-    "zhAudio": "generated/semiconductor-cinematic/zh_04.mp3",
-    "zhFrames": 463,
     "durationFrames": 497,
     "startFrame": 1046
   },
@@ -110,8 +102,6 @@ export const SCENES = [
         "endFrame": 366
       }
     ],
-    "zhAudio": "generated/semiconductor-cinematic/zh_05.mp3",
-    "zhFrames": 366,
     "durationFrames": 400,
     "startFrame": 1543
   },
@@ -133,8 +123,6 @@ export const SCENES = [
         "endFrame": 361
       }
     ],
-    "zhAudio": "generated/semiconductor-cinematic/zh_06.mp3",
-    "zhFrames": 361,
     "durationFrames": 395,
     "startFrame": 1943
   },
@@ -156,8 +144,6 @@ export const SCENES = [
         "endFrame": 381
       }
     ],
-    "zhAudio": "generated/semiconductor-cinematic/zh_07.mp3",
-    "zhFrames": 381,
     "durationFrames": 415,
     "startFrame": 2338
   }

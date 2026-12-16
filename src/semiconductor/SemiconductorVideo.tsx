@@ -1,11 +1,8 @@
 import React from "react";
 import {
   AbsoluteFill,
-  Audio,
   Series,
-  Sequence,
   interpolate,
-  staticFile,
   useCurrentFrame,
 } from "remotion";
 import { SCENES, TOTAL_FRAMES } from "../generated/semiconductorTiming";
@@ -135,16 +132,13 @@ const SceneCard: React.FC<{ scene: Scene; index: number }> = ({ scene, index }) 
       break;
   }
 
-  const activeIndex = frame < scene.zhFrames / 2 ? 0 : 1;
+  const activeIndex = frame < scene.durationFrames / 2 ? 0 : 1;
   const sub = scene.subtitles[activeIndex];
   const other = scene.subtitles[1 - activeIndex];
   const facts = FACTS[scene.id] ?? [];
 
   return (
     <AbsoluteFill style={{ opacity, fontFamily: FONT }}>
-      <Sequence durationInFrames={scene.zhFrames}>
-        <Audio src={staticFile(scene.zhAudio)} />
-      </Sequence>
 
       {/* 顶部标题 */}
       <div style={{ position: "absolute", top: 66, left: 65, right: 65 }}>

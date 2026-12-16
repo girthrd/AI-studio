@@ -1,4 +1,4 @@
-// 由 scripts/semiconductor_voice.py 自动生成
+// 场景与字幕时间轴（纯画面版，无语音字段）
 export const SCENES = [
   {
     "id": 1,
@@ -14,8 +14,6 @@ export const SCENES = [
         "en": "Silicon is the most common semiconductor"
       }
     ],
-    "zhAudio": "generated/semiconductor/zh_01.mp3",
-    "zhFrames": 321,
     "durationFrames": 351,
     "startFrame": 0
   },
@@ -33,8 +31,6 @@ export const SCENES = [
         "en": "The band gap decides how easily electrons jump"
       }
     ],
-    "zhAudio": "generated/semiconductor/zh_02.mp3",
-    "zhFrames": 278,
     "durationFrames": 308,
     "startFrame": 351
   },
@@ -52,8 +48,6 @@ export const SCENES = [
         "en": "Boron adds holes: P-type"
       }
     ],
-    "zhAudio": "generated/semiconductor/zh_03.mp3",
-    "zhFrames": 321,
     "durationFrames": 351,
     "startFrame": 659
   },
@@ -71,8 +65,6 @@ export const SCENES = [
         "en": "The built-in field allows current one way only"
       }
     ],
-    "zhAudio": "generated/semiconductor/zh_04.mp3",
-    "zhFrames": 347,
     "durationFrames": 377,
     "startFrame": 1010
   },
@@ -90,8 +82,6 @@ export const SCENES = [
         "en": "One chip can hold over ten billion"
       }
     ],
-    "zhAudio": "generated/semiconductor/zh_05.mp3",
-    "zhFrames": 281,
     "durationFrames": 311,
     "startFrame": 1387
   },
@@ -109,8 +99,6 @@ export const SCENES = [
         "en": "Semiconductors let us command electrons"
       }
     ],
-    "zhAudio": "generated/semiconductor/zh_06.mp3",
-    "zhFrames": 206,
     "durationFrames": 236,
     "startFrame": 1698
   }
