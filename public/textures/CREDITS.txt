@@ -1,0 +1,10 @@
+CC0 texture assets used by the lithography shorts film
+=======================================================
+
+HDRI
+- studio_small_08_2k.hdr — Poly Haven (https://polyhaven.com/a/studio_small_08), CC0
+
+PBR maps (resized to 512px, re-encoded JPEG)
+- brushed_* — ambientCG "Metal 009" (https://ambientcg.com/view?id=Metal009), CC0
+- alu_*     — ambientCG "Metal 050 A" (https://ambientcg.com/view?id=Metal050A), CC0
+- plastic_* — ambientCG "Plastic 006" (https://ambientcg.com/view?id=Plastic006), CC0

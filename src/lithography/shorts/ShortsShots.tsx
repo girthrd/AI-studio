@@ -2,10 +2,12 @@ import React, { useLayoutEffect, useMemo } from "react";
 import { AbsoluteFill } from "remotion";
 import { useThree } from "@react-three/fiber";
 import * as THREE from "three";
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { C, SH, SW, progress, rand, tr } from "../../gpu/cinematic/theme";
 import { DataStream, StageFloor, StudioLights, ThreeStage } from "../../gpu/cinematic/three";
 import { FONT_BODY, FONT_CODE, FONT_DISPLAY } from "./fonts";
 import { GRID, LithoCallout, LithoGradient, LithoScrim, LithoStat, LithoTitle } from "./ShortsOverlays";
+import { getLithoTextures, repeat } from "./textures";
 
 type ShotProps = { frame: number; dur: number };
 const SIZE = { width: SW, height: SH };
@@ -31,49 +33,38 @@ const Shell: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <AbsoluteFill style={{ background: L.bg }}>{children}</AbsoluteFill>
 );
 
-/** 影棚环形环境光：用发光柔光箱生成 IBL，让金属与玻璃出现真实的渐变与高光 */
+/** CC0 影棚 HDRI（Poly Haven studio_small_08）作为 IBL：给金属与玻璃真实的环境反射 */
 const CinemaEnv: React.FC<{ intensity?: number }> = ({ intensity = 0.85 }) => {
   const gl = useThree((state) => state.gl);
   const scene = useThree((state) => state.scene);
   useLayoutEffect(() => {
     const pmrem = new THREE.PMREMGenerator(gl);
-    const envScene = new THREE.Scene();
-    envScene.background = new THREE.Color("#04060E");
-    const disposables: { dispose: () => void }[] = [];
-    const addPanel = (
-      color: string,
-      power: number,
-      pos: [number, number, number],
-      w: number,
-      h: number,
-    ) => {
-      const geom = new THREE.PlaneGeometry(w, h);
-      const mat = new THREE.MeshBasicMaterial({
-        color: new THREE.Color(color).multiplyScalar(power),
-        side: THREE.DoubleSide,
-      });
-      const panel = new THREE.Mesh(geom, mat);
-      panel.position.set(...pos);
-      panel.lookAt(0, 0, 0);
-      envScene.add(panel);
-      disposables.push(geom, mat);
-    };
-    addPanel("#E6EEFF", 3.0, [2.4, 6, 2.6], 5.2, 4.2); // 冷白主柔光箱
-    addPanel("#8C7CFF", 1.8, [-6, 2.2, 1.2], 4.2, 5.5); // 紫色侧光
-    addPanel("#5FA8E8", 1.5, [6.2, 1.2, 2.2], 4.0, 5.0); // 冷蓝补光
-    addPanel("#DCC6A8", 0.72, [0, 2.4, -6.2], 5.2, 3.6); // 低强度暖金轮廓
-    addPanel("#1C2440", 0.5, [0, -4.5, 0], 10, 10); // 地面反弹
-    const env = pmrem.fromScene(envScene, 0.035);
+    const hdr = getLithoTextures().hdr;
+    const env = pmrem.fromEquirectangular(hdr);
     scene.environment = env.texture;
     scene.environmentIntensity = intensity;
     return () => {
       scene.environment = null;
       env.dispose();
       pmrem.dispose();
-      disposables.forEach((item) => item.dispose());
     };
   }, [gl, scene, intensity]);
   return null;
+};
+
+/** PBR 贴图（ambientCG CC0，512px 精简版）按模型尺度平铺 */
+const usePbr = () => {
+  return useMemo(() => {
+    const t = getLithoTextures();
+    return {
+      brushedN: repeat(t.brushedNormal, 4, 4),
+      brushedR: repeat(t.brushedRough, 4, 4),
+      aluN: repeat(t.aluNormal, 2, 2),
+      aluR: repeat(t.aluRough, 2, 2),
+      plasticN: repeat(t.plasticNormal, 3, 3),
+      plasticR: repeat(t.plasticRough, 3, 3),
+    };
+  }, []);
 };
 
 /** 晶圆：圆形硅片 + 芯片网格；pattern 控制表面是否亮起精细图形 */
@@ -115,17 +106,49 @@ const WaferDisc: React.FC<{
   }, [radius]);
 
   const glint = 0.3 + Math.sin(frame * 0.035) * 0.1;
+  const pbr = usePbr();
 
   return (
     <group position={position} rotation={rotation}>
       <group rotation={[0, spin, 0]}>
+        {/* 硅片侧壁：拉丝金属 PBR */}
         <mesh>
-          <cylinderGeometry args={[radius, radius, 0.045, 96]} />
-          <meshPhysicalMaterial color="#1B2634" metalness={0.96} roughness={0.18} clearcoat={0.4} clearcoatRoughness={0.22} envMapIntensity={1.7} />
+          <cylinderGeometry args={[radius, radius, 0.045, 128]} />
+          <meshPhysicalMaterial
+            color="#1B2634"
+            metalness={0.96}
+            roughness={0.5}
+            roughnessMap={pbr.brushedR}
+            normalMap={pbr.brushedN}
+            normalScale={new THREE.Vector2(0.35, 0.35)}
+            clearcoat={0.4}
+            clearcoatRoughness={0.22}
+            envMapIntensity={1.7}
+          />
         </mesh>
+        {/* 硅片正面：镜面抛光 + 细微表面起伏 */}
         <mesh position={[0, 0.026, 0]}>
-          <cylinderGeometry args={[radius * 0.995, radius * 0.995, 0.004, 96]} />
-          <meshPhysicalMaterial color="#070D18" metalness={0.98} roughness={0.12} clearcoat={0.55} clearcoatRoughness={0.14} envMapIntensity={1.9} />
+          <cylinderGeometry args={[radius * 0.995, radius * 0.995, 0.004, 128]} />
+          <meshPhysicalMaterial
+            color="#070D18"
+            metalness={0.98}
+            roughness={0.3}
+            roughnessMap={pbr.aluR}
+            normalMap={pbr.aluN}
+            normalScale={new THREE.Vector2(0.1, 0.1)}
+            clearcoat={0.55}
+            clearcoatRoughness={0.14}
+            envMapIntensity={1.9}
+          />
+        </mesh>
+        {/* 上下倒角边缘：让晶圆轮廓有真实厚度 */}
+        <mesh position={[0, 0.0225, 0]} rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[radius * 0.998, 0.006, 10, 128]} />
+          <meshStandardMaterial color="#2A3A50" metalness={0.95} roughness={0.32} envMapIntensity={1.4} />
+        </mesh>
+        <mesh position={[0, -0.0225, 0]} rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[radius * 0.998, 0.006, 10, 128]} />
+          <meshStandardMaterial color="#16202E" metalness={0.95} roughness={0.38} envMapIntensity={1.2} />
         </mesh>
         {cells.list.map((cell, index) => {
           const on = Math.max(0, Math.min(1, (reveal - cell.order) * 5));
@@ -235,10 +258,12 @@ const LensElement: React.FC<{
   highlight?: number;
 }> = ({ y, radius, thickness = 0.26, opacity = 0.32, frame = 0, highlight = 0 }) => {
   const sheen = 0.5 + Math.sin(frame * 0.06 + y * 3) * 0.15;
+  const pbr = usePbr();
+  const notchAngles = Array.from({ length: 6 }, (_, i) => (i / 6) * Math.PI * 2 + 0.2);
   return (
     <group position={[0, y, 0]}>
       <mesh scale={[1, thickness / radius, 1]}>
-        <sphereGeometry args={[radius, 56, 36]} />
+        <sphereGeometry args={[radius, 64, 40]} />
         <meshPhysicalMaterial
           color="#E8F0FF"
           transmission={0.9}
@@ -248,11 +273,11 @@ const LensElement: React.FC<{
           metalness={0}
           clearcoat={1}
           clearcoatRoughness={0.02}
-          attenuationColor="#B4C2FF"
-          attenuationDistance={3.2 + opacity * 3.2}
+          attenuationColor="#8E7BFF"
+          attenuationDistance={0.9 + opacity * 1.4}
           emissive={L.violet}
-          emissiveIntensity={0.01 + highlight * 0.05}
-          envMapIntensity={1.6}
+          emissiveIntensity={0.02 + highlight * 0.06}
+          envMapIntensity={1.15}
           specularIntensity={1}
         />
       </mesh>
@@ -261,10 +286,47 @@ const LensElement: React.FC<{
         <torusGeometry args={[radius * 0.93, 0.006, 8, 96]} />
         <meshBasicMaterial color={L.cyan} transparent opacity={0.14 + sheen * 0.1 + highlight * 0.12} blending={THREE.AdditiveBlending} depthWrite={false} />
       </mesh>
+      {/* 主镜座环：拉丝金属 PBR */}
       <mesh rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[radius * 1.004, 0.016, 10, 96]} />
-        <meshPhysicalMaterial color="#2B3A52" metalness={0.95} roughness={0.2} clearcoat={0.4} envMapIntensity={1.8} emissive={L.violet} emissiveIntensity={0.08 + highlight * 0.25} />
+        <torusGeometry args={[radius * 1.004, 0.016, 14, 112]} />
+        <meshPhysicalMaterial
+          color="#2B3A52"
+          metalness={0.95}
+          roughness={0.55}
+          roughnessMap={pbr.brushedR}
+          normalMap={pbr.brushedN}
+          normalScale={new THREE.Vector2(0.45, 0.45)}
+          clearcoat={0.4}
+          envMapIntensity={1.8}
+          emissive={L.violet}
+          emissiveIntensity={0.08 + highlight * 0.25}
+        />
       </mesh>
+      {/* 压圈台阶与挡光环：体现真实镜头的多层机械结构 */}
+      <mesh rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[radius * 1.028, 0.008, 12, 112]} />
+        <meshStandardMaterial color="#1A2434" metalness={0.95} roughness={0.38} envMapIntensity={1.5} />
+      </mesh>
+      <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, thickness * 0.2, 0]}>
+        <torusGeometry args={[radius * 0.955, 0.005, 8, 96]} />
+        <meshStandardMaterial color="#111827" metalness={0.9} roughness={0.42} envMapIntensity={1.2} />
+      </mesh>
+      <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, -thickness * 0.16, 0]}>
+        <torusGeometry args={[radius * 0.78, 0.004, 8, 96]} />
+        <meshStandardMaterial color="#0D1420" metalness={0.9} roughness={0.45} envMapIntensity={1.1} />
+      </mesh>
+      {/* 镜座外缘的扳手卡槽 */}
+      {notchAngles.map((ang, i) => (
+        <mesh
+          key={i}
+          position={[Math.cos(ang) * radius * 1.022, 0, Math.sin(ang) * radius * 1.022]}
+          rotation={[0, -ang, 0]}
+        >
+          <boxGeometry args={[0.014, 0.032, 0.036]} />
+          <meshStandardMaterial color="#0F1724" metalness={0.92} roughness={0.4} envMapIntensity={1.3} />
+        </mesh>
+      ))}
+      {/* 镀膜高光细环 */}
       <mesh rotation={[Math.PI / 2, 0, 0]}>
         <torusGeometry args={[radius * 0.99, 0.008, 8, 96]} />
         <meshBasicMaterial color={L.violetHot} transparent opacity={0.18 + sheen * 0.22 + highlight * 0.2} />
@@ -281,6 +343,7 @@ const Reticle: React.FC<{
   reveal?: number;
   tilt?: number;
 }> = ({ y, half = 1.05, frame, reveal = 1, tilt = 0 }) => {
+  const pbr = usePbr();
   const bars = useMemo(() => {
     const out: { x: number; z: number; w: number; d: number; order: number }[] = [];
     let idx = 0;
@@ -298,6 +361,7 @@ const Reticle: React.FC<{
     }
     return out;
   }, [half]);
+  const frameW = 0.07;
   return (
     <group position={[0, y, 0]} rotation={[tilt, 0, 0]}>
       <mesh>
@@ -317,6 +381,62 @@ const Reticle: React.FC<{
           </mesh>
         );
       })}
+      {/* 掩模铝合金边框：四边 + 四角压块，PBR 拉丝金属 */}
+      {[
+        { pos: [0, 0.008, half - frameW / 2] as [number, number, number], size: [half * 2, 0.06, frameW] as [number, number, number] },
+        { pos: [0, 0.008, -half + frameW / 2] as [number, number, number], size: [half * 2, 0.06, frameW] as [number, number, number] },
+        { pos: [half - frameW / 2, 0.008, 0] as [number, number, number], size: [frameW, 0.06, half * 2] as [number, number, number] },
+        { pos: [-half + frameW / 2, 0.008, 0] as [number, number, number], size: [frameW, 0.06, half * 2] as [number, number, number] },
+      ].map((edge, i) => (
+        <mesh key={`edge-${i}`} position={edge.pos}>
+          <boxGeometry args={edge.size} />
+          <meshPhysicalMaterial
+            color="#3C4A62"
+            metalness={0.95}
+            roughness={0.55}
+            roughnessMap={pbr.aluR}
+            normalMap={pbr.aluN}
+            normalScale={new THREE.Vector2(0.4, 0.4)}
+            clearcoat={0.3}
+            envMapIntensity={1.7}
+          />
+        </mesh>
+      ))}
+      {[
+        [half - 0.16, half - 0.16],
+        [half - 0.16, -half + 0.16],
+        [-half + 0.16, half - 0.16],
+        [-half + 0.16, -half + 0.16],
+      ].map(([x, z], i) => (
+        <group key={`clamp-${i}`} position={[x, 0.045, z]}>
+          <mesh>
+            <boxGeometry args={[0.2, 0.05, 0.2]} />
+            <meshStandardMaterial color="#243044" metalness={0.95} roughness={0.35} envMapIntensity={1.5} />
+          </mesh>
+          <mesh position={[0, 0.03, 0]}>
+            <cylinderGeometry args={[0.032, 0.032, 0.02, 16]} />
+            <meshStandardMaterial color="#9AA8C0" metalness={0.98} roughness={0.22} envMapIntensity={1.9} />
+          </mesh>
+        </group>
+      ))}
+      {/* 掩模对准标记：四边十字刻度 */}
+      {[
+        [half * 0.62, 0.038, half * 0.62],
+        [-half * 0.62, 0.038, half * 0.62],
+        [half * 0.62, 0.038, -half * 0.62],
+        [-half * 0.62, 0.038, -half * 0.62],
+      ].map(([x, yy, z], i) => (
+        <group key={`mark-${i}`} position={[x, yy, z]}>
+          <mesh>
+            <boxGeometry args={[0.11, 0.006, 0.018]} />
+            <meshBasicMaterial color={L.cyanHot} transparent opacity={0.5} />
+          </mesh>
+          <mesh>
+            <boxGeometry args={[0.018, 0.006, 0.11]} />
+            <meshBasicMaterial color={L.cyanHot} transparent opacity={0.5} />
+          </mesh>
+        </group>
+      ))}
       <mesh>
         <boxGeometry args={[half * 2.04, 0.02, half * 2.04]} />
         <meshBasicMaterial color={L.ice} wireframe transparent opacity={0.12 + Math.sin(frame * 0.05) * 0.04} />
@@ -354,7 +474,7 @@ export const S1Hook: React.FC<ShotProps> = ({ frame, dur }) => {
           <Beam from={[0, 3.4, 0]} to={[0, 0.06, 0]} rTop={0.015} rBottom={0.55} opacity={0.16} color={L.violetHot} />
           <DustField frame={frame} radius={1.5} yTop={3.0} yBottom={0.1} speed={0.0045} />
         </group>
-        <CinemaEnv intensity={0.8} />
+        <CinemaEnv intensity={0.42} />
       </ThreeStage>
       <LithoGradient />
       <div
@@ -463,7 +583,7 @@ export const S2Chain: React.FC<ShotProps> = ({ frame, dur }) => {
           <Beam from={[0, 3.3, 0]} to={[0, 0.6, 0]} rTop={0.03} rBottom={0.7} opacity={progress(frame, dur * 0.26, dur * 0.4) * 0.13} color={L.violetHot} />
           <DustField frame={frame} radius={1.2} yTop={2.7} yBottom={0.5} color={L.violetHot} speed={0.006} size={0.015} />
         </group>
-        <CinemaEnv intensity={0.8} />
+        <CinemaEnv intensity={0.42} />
       </ThreeStage>
       <LithoGradient />
       <LithoScrim />
@@ -512,6 +632,7 @@ export const S3Coat: React.FC<ShotProps> = ({ frame, dur }) => {
   const spinAngle = frame * 0.02 + spinUp * (frame - dur * 0.08) * 0.085;
   const streamOn = progress(frame, 0, dur * 0.06) * (1 - progress(frame, dur * 0.38, dur * 0.5));
   const filmRadius = 0.35 + spread * 1.5;
+  const pbr = usePbr();
   return (
     <Shell>
       <ThreeStage
@@ -541,7 +662,22 @@ export const S3Coat: React.FC<ShotProps> = ({ frame, dur }) => {
           <group position={[0, -0.16, 0]} rotation={[-Math.PI / 2, 0, 0]}>
             <mesh>
               <circleGeometry args={[Math.min(1.6, filmRadius), 80]} />
-              <meshPhysicalMaterial color={L.resist} transparent opacity={0.3 + spread * 0.42} roughness={0.04} metalness={0.25} clearcoat={1} clearcoatRoughness={0.02} envMapIntensity={1.8} side={THREE.DoubleSide} emissive={L.violet} emissiveIntensity={0.18 + bakedGlow(bake)} />
+              <meshPhysicalMaterial
+                color={L.resist}
+                transparent
+                opacity={0.3 + spread * 0.42}
+                roughness={0.35}
+                roughnessMap={pbr.plasticR}
+                normalMap={pbr.plasticN}
+                normalScale={new THREE.Vector2(0.22, 0.22)}
+                metalness={0.25}
+                clearcoat={1}
+                clearcoatRoughness={0.02}
+                envMapIntensity={1.8}
+                side={THREE.DoubleSide}
+                emissive={L.violet}
+                emissiveIntensity={0.18 + bakedGlow(bake)}
+              />
             </mesh>
             {Array.from({ length: 5 }, (_, i) => (
               <mesh key={i} rotation={[0, 0, frame * 0.14 + i * 1.26]} position={[0, 0.005, 0]}>
@@ -553,11 +689,15 @@ export const S3Coat: React.FC<ShotProps> = ({ frame, dur }) => {
         </group>
         {/* 喷嘴与光刻胶液柱 */}
         <mesh position={[0.25, 2.35, 0.1]}>
-          <cylinderGeometry args={[0.06, 0.11, 0.5, 24]} />
-          <meshStandardMaterial color="#4C5F7C" metalness={0.92} roughness={0.25} />
+          <cylinderGeometry args={[0.06, 0.11, 0.5, 32]} />
+          <meshPhysicalMaterial color="#4C5F7C" metalness={0.92} roughness={0.55} roughnessMap={pbr.brushedR} normalMap={pbr.brushedN} normalScale={new THREE.Vector2(0.4, 0.4)} clearcoat={0.3} envMapIntensity={1.5} />
+        </mesh>
+        <mesh position={[0.25, 2.11, 0.1]}>
+          <torusGeometry args={[0.085, 0.014, 10, 40]} />
+          <meshStandardMaterial color="#2A3648" metalness={0.95} roughness={0.35} envMapIntensity={1.4} />
         </mesh>
         <mesh position={[0.25, 2.06, 0.1]}>
-          <cylinderGeometry args={[0.035, 0.02, 0.08, 20]} />
+          <cylinderGeometry args={[0.035, 0.02, 0.08, 24]} />
           <meshStandardMaterial color="#9BB4D8" metalness={0.9} roughness={0.2} />
         </mesh>
         <Beam from={[0.25, 2.02, 0.1]} to={[0.0, -0.12, 0.0]} rTop={0.03} rBottom={0.02} color={L.resist} opacity={streamOn * 0.55} />
@@ -588,7 +728,7 @@ export const S3Coat: React.FC<ShotProps> = ({ frame, dur }) => {
             })
           : null}
         <DustField frame={frame} radius={1.4} yTop={2.8} yBottom={0.0} color={bake > 0.4 ? L.copper : L.violetHot} speed={0.004} size={0.013} />
-        <CinemaEnv intensity={0.8} />
+        <CinemaEnv intensity={0.42} />
       </ThreeStage>
       <LithoGradient />
       <LithoTitle index="03 / SPIN COATING" title={"旋转涂覆\n百纳米厚的均匀薄膜"} subtitle="SPIN COAT · SOFT BAKE" opacity={tr(frame, 6, 28, 0, 1)} />
@@ -669,7 +809,7 @@ export const S4Duv: React.FC<ShotProps> = ({ frame, dur }) => {
           </group>
         </group>
         <DustField frame={frame} radius={1.25} yTop={2.3} yBottom={-0.5} color={L.violetHot} speed={0.005} size={0.015} />
-        <CinemaEnv intensity={0.8} />
+        <CinemaEnv intensity={0.42} />
       </ThreeStage>
       <LithoGradient />
       <LithoScrim />
@@ -772,7 +912,7 @@ export const S5Optics: React.FC<ShotProps> = ({ frame, dur }) => {
           ))}
         </group>
         <DustField frame={frame} radius={1.1} yTop={3.0} yBottom={-0.4} color={L.violetHot} speed={0.006} size={0.013} />
-        <CinemaEnv intensity={0.8} />
+        <CinemaEnv intensity={0.42} />
       </ThreeStage>
       <LithoGradient />
       <LithoScrim />
@@ -867,7 +1007,7 @@ export const S6Develop: React.FC<ShotProps> = ({ frame, dur }) => {
           <Beam from={[frontX, 1.4, 0]} to={[frontX, -0.4, 0]} rTop={0.05} rBottom={0.28} opacity={0.1 * liquidOn * (1 - flow)} color={L.cyanHot} />
           <DustField frame={frame} radius={1.5} yTop={1.6} yBottom={-0.3} color={L.violetHot} speed={0.006} size={0.014} />
         </group>
-        <CinemaEnv intensity={0.8} />
+        <CinemaEnv intensity={0.42} />
       </ThreeStage>
       <LithoGradient />
       <LithoScrim />
@@ -890,6 +1030,12 @@ export const S7Stack: React.FC<ShotProps> = ({ frame, dur }) => {
   const lookY = -0.1 + progress(frame, dur * towerStart, dur * 0.92) * 0.26;
   const grid = Array.from({ length: 5 }, (_, i) => (i - 2) * 0.37);
   const dist = 5.65 * (1 - reveal * 0.13);
+  const pbr = usePbr();
+  // 倒角几何：让铜布线与介质层边缘有真实高光过渡，而不是生硬直角
+  const copperGeom = useMemo(() => new RoundedBoxGeometry(0.075, 0.024, 1.9, 2, 0.009), []);
+  const dielGeom = useMemo(() => new RoundedBoxGeometry(2.05, 0.03, 2.05, 2, 0.011), []);
+  const viaGeom = useMemo(() => new THREE.CylinderGeometry(0.026, 0.026, 0.14, 16), []);
+  const baseGeom = useMemo(() => new RoundedBoxGeometry(2.6, 0.34, 2.6, 3, 0.025), []);
   return (
     <Shell>
       <ThreeStage
@@ -905,9 +1051,8 @@ export const S7Stack: React.FC<ShotProps> = ({ frame, dur }) => {
         <StageFloor y={-0.95} color="#05070F" />
         {/* 衬底与已完成刻蚀的图形 */}
         <group position={[0, -0.76, 0]}>
-          <mesh>
-            <boxGeometry args={[2.6, 0.34, 2.6]} />
-            <meshStandardMaterial color="#16243A" metalness={0.85} roughness={0.35} />
+          <mesh geometry={baseGeom}>
+            <meshStandardMaterial color="#16243A" metalness={0.85} roughness={0.55} roughnessMap={pbr.brushedR} normalMap={pbr.brushedN} normalScale={new THREE.Vector2(0.3, 0.3)} />
           </mesh>
           {grid.map((x, i) => (
             <mesh key={i} position={[x, 0.19 - etch * 0.035, 0]}>
@@ -934,9 +1079,23 @@ export const S7Stack: React.FC<ShotProps> = ({ frame, dur }) => {
             const yaw = alongZ ? 0 : Math.PI / 2;
             return (
               <group key={layer} position={[0, y, 0]} rotation={[0, yaw, 0]}>
-                <mesh>
-                  <boxGeometry args={[2.05, 0.03, 2.05]} />
-                  <meshPhysicalMaterial color="#22335C" transparent opacity={0.24 * on} roughness={0.05} metalness={0.25} clearcoat={1} clearcoatRoughness={0.04} envMapIntensity={2} depthWrite={false} emissive={L.violet} emissiveIntensity={0.07 * on} />
+                <mesh geometry={dielGeom}>
+                  <meshPhysicalMaterial
+                    color="#22335C"
+                    transparent
+                    opacity={0.24 * on}
+                    roughness={0.4}
+                    roughnessMap={pbr.plasticR}
+                    normalMap={pbr.plasticN}
+                    normalScale={new THREE.Vector2(0.18, 0.18)}
+                    metalness={0.25}
+                    clearcoat={1}
+                    clearcoatRoughness={0.04}
+                    envMapIntensity={2}
+                    depthWrite={false}
+                    emissive={L.violet}
+                    emissiveIntensity={0.07 * on}
+                  />
                 </mesh>
                 <mesh>
                   <boxGeometry args={[2.07, 0.036, 2.07]} />
@@ -945,17 +1104,27 @@ export const S7Stack: React.FC<ShotProps> = ({ frame, dur }) => {
                 {grid.map((x, i) => {
                   const pulse = 0.5 + 0.5 * Math.sin(frame * 0.1 + layer * 0.9 + i * 0.7);
                   return (
-                    <mesh key={i} position={[x, 0.026, 0]}>
-                      <boxGeometry args={[0.075, 0.024, 1.9]} />
-                      <meshStandardMaterial color="#B57A50" emissive={L.gold} emissiveIntensity={(0.015 + pulse * 0.06) * on} metalness={0.98} roughness={0.18} envMapIntensity={1.9} transparent opacity={on} />
+                    <mesh key={i} position={[x, 0.026, 0]} geometry={copperGeom}>
+                      <meshStandardMaterial
+                        color="#B57A50"
+                        emissive={L.gold}
+                        emissiveIntensity={(0.015 + pulse * 0.06) * on}
+                        metalness={0.98}
+                        roughness={0.45}
+                        roughnessMap={pbr.brushedR}
+                        normalMap={pbr.brushedN}
+                        normalScale={new THREE.Vector2(0.3, 0.3)}
+                        envMapIntensity={1.9}
+                        transparent
+                        opacity={on}
+                      />
                     </mesh>
                   );
                 })}
                 {/* 通孔：连接上下两层 */}
                 {layer > 0
                   ? [grid[1], grid[3], grid[0]].map((x, k) => (
-                      <mesh key={`v-${k}`} position={[k === 2 ? 1.65 : x, -0.068, grid[(k * 2 + layer) % grid.length]]}>
-                        <cylinderGeometry args={[0.026, 0.026, 0.14, 10]} />
+                      <mesh key={`v-${k}`} position={[k === 2 ? 1.65 : x, -0.068, grid[(k * 2 + layer) % grid.length]]} geometry={viaGeom}>
                         <meshStandardMaterial color={L.goldHot} emissive={L.goldHot} emissiveIntensity={(0.18 + 0.16 * Math.sin(frame * 0.14 + k + layer)) * on} metalness={0.96} roughness={0.18} envMapIntensity={2.2} transparent opacity={on} />
                       </mesh>
                     ))
@@ -976,7 +1145,7 @@ export const S7Stack: React.FC<ShotProps> = ({ frame, dur }) => {
         </group>
         <DataStream frame={frame} from={[-0.2, 1.7, 1.9]} to={[1.1, 1.3, -0.6]} count={50} spread={0.5} color={L.goldHot} speed={0.007} lift={0.7} size={0.015} />
         <DustField frame={frame} radius={1.4} yTop={2.6} yBottom={-0.5} color={L.violetHot} speed={0.005} size={0.012} />
-        <CinemaEnv intensity={0.8} />
+        <CinemaEnv intensity={0.42} />
       </ThreeStage>
       <LithoGradient />
       <LithoScrim />

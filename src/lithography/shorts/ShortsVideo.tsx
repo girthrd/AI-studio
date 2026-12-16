@@ -4,6 +4,7 @@ import { END_CARD_FRAMES, SCENES, TOTAL_FRAMES } from "../../generated/lithograp
 import { SH, SW, clampOpt } from "../../gpu/cinematic/theme";
 import { FilmGrain, Vignette } from "../../gpu/cinematic/overlays";
 import { useLithoFonts } from "./fonts";
+import { useLithoTextures } from "./textures";
 import { LithoChapter, LithoEndCard, LithoLightLeak, LithoProgress, LithoSubtitles } from "./ShortsOverlays";
 import { L, S1Hook, S2Chain, S3Coat, S4Duv, S5Optics, S6Develop, S7Stack } from "./ShortsShots";
 
@@ -140,7 +141,8 @@ const FilmGradeDefs: React.FC = () => (
 
 export const LithographyShorts: React.FC = () => {
   const fontsReady = useLithoFonts();
-  if (!fontsReady) {
+  const texturesReady = useLithoTextures();
+  if (!fontsReady || !texturesReady) {
     return <AbsoluteFill style={{ backgroundColor: "#000" }} />;
   }
   return (
