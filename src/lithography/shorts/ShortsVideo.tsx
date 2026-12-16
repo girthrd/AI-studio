@@ -99,9 +99,48 @@ const FadeIn: React.FC = () => {
   return <AbsoluteFill style={{ background: "#000", opacity, pointerEvents: "none" }} />;
 };
 
+/** 全片电影滤镜：轻微色散 + 高光辉光/晕影 + 胶片曲线，全部由 SVG 滤镜确定性完成 */
+const FilmGradeDefs: React.FC = () => (
+  <svg width="0" height="0" style={{ position: "absolute", pointerEvents: "none" }} aria-hidden="true">
+    <defs>
+      <filter id="litho-film-grade" colorInterpolationFilters="sRGB" x="0" y="0" width="100%" height="100%">
+        <feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="chR" />
+        <feOffset in="chR" dx="-1.2" dy="0" result="chRs" />
+        <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="chG" />
+        <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="chB" />
+        <feOffset in="chB" dx="1.2" dy="0" result="chBs" />
+        <feComposite in="chRs" in2="chG" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" result="chRG" />
+        <feComposite in="chRG" in2="chBs" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" result="aberrated" />
+        <feGaussianBlur in="aberrated" stdDeviation="16" result="glowSoft" />
+        <feComponentTransfer in="glowSoft" result="glowThresh">
+          <feFuncR type="linear" slope="2.4" intercept="-1.12" />
+          <feFuncG type="linear" slope="2.1" intercept="-1.04" />
+          <feFuncB type="linear" slope="2.2" intercept="-1.06" />
+        </feComponentTransfer>
+        <feGaussianBlur in="aberrated" stdDeviation="3.2" result="halationSrc" />
+        <feColorMatrix
+          in="halationSrc"
+          type="matrix"
+          values="0.95 0.2 0.08 0 0.01  0.18 0.38 0.08 0 0  0.08 0.1 0.36 0 0  0 0 0 1 0"
+          result="halation"
+        />
+        <feComposite in="aberrated" in2="glowThresh" operator="arithmetic" k1="0" k2="1" k3="0.24" k4="0" result="withGlow" />
+        <feComposite in="withGlow" in2="halation" operator="arithmetic" k1="0" k2="1" k3="0.09" k4="0" result="withHalo" />
+        <feComponentTransfer in="withHalo" result="graded">
+          <feFuncR type="table" tableValues="0 0.012 0.07 0.175 0.33 0.51 0.69 0.845 0.945 1" />
+          <feFuncG type="table" tableValues="0 0.011 0.065 0.17 0.325 0.505 0.685 0.84 0.94 1" />
+          <feFuncB type="table" tableValues="0 0.016 0.078 0.188 0.345 0.52 0.695 0.845 0.942 1" />
+          <feFuncA type="linear" slope="1" intercept="0" />
+        </feComponentTransfer>
+      </filter>
+    </defs>
+  </svg>
+);
+
 export const LithographyShorts: React.FC = () => (
   <AbsoluteFill style={{ backgroundColor: "#000" }}>
-    <div style={{ position: "absolute", left: 0, top: 0, width: SW, height: SH, overflow: "hidden", background: L.bg, filter: "contrast(1.07) saturate(1.08)" }}>
+    <FilmGradeDefs />
+    <div style={{ position: "absolute", left: 0, top: 0, width: SW, height: SH, overflow: "hidden", background: L.bg, filter: "url(#litho-film-grade) contrast(1.05) saturate(1.04)" }}>
       <Timeline />
       <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(139,123,232,0.05), rgba(8,10,24,0.02) 52%, rgba(95,168,232,0.04))", mixBlendMode: "soft-light", pointerEvents: "none" }} />
       <Vignette strength={0.44} />

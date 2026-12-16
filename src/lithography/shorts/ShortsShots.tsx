@@ -1,5 +1,6 @@
-import React, { useMemo } from "react";
+import React, { useLayoutEffect, useMemo } from "react";
 import { AbsoluteFill } from "remotion";
+import { useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { C, FONT_MONO, FONT_SANS, SH, SW, progress, rand, tr } from "../../gpu/cinematic/theme";
 import { DataStream, StageFloor, StudioLights, ThreeStage } from "../../gpu/cinematic/three";
@@ -28,6 +29,51 @@ export const L = {
 const Shell: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <AbsoluteFill style={{ background: L.bg }}>{children}</AbsoluteFill>
 );
+
+/** 影棚环形环境光：用发光柔光箱生成 IBL，让金属与玻璃出现真实的渐变与高光 */
+const CinemaEnv: React.FC<{ intensity?: number }> = ({ intensity = 0.85 }) => {
+  const gl = useThree((state) => state.gl);
+  const scene = useThree((state) => state.scene);
+  useLayoutEffect(() => {
+    const pmrem = new THREE.PMREMGenerator(gl);
+    const envScene = new THREE.Scene();
+    envScene.background = new THREE.Color("#04060E");
+    const disposables: { dispose: () => void }[] = [];
+    const addPanel = (
+      color: string,
+      power: number,
+      pos: [number, number, number],
+      w: number,
+      h: number,
+    ) => {
+      const geom = new THREE.PlaneGeometry(w, h);
+      const mat = new THREE.MeshBasicMaterial({
+        color: new THREE.Color(color).multiplyScalar(power),
+        side: THREE.DoubleSide,
+      });
+      const panel = new THREE.Mesh(geom, mat);
+      panel.position.set(...pos);
+      panel.lookAt(0, 0, 0);
+      envScene.add(panel);
+      disposables.push(geom, mat);
+    };
+    addPanel("#E6EEFF", 3.0, [2.4, 6, 2.6], 5.2, 4.2); // 冷白主柔光箱
+    addPanel("#8C7CFF", 1.8, [-6, 2.2, 1.2], 4.2, 5.5); // 紫色侧光
+    addPanel("#5FA8E8", 1.5, [6.2, 1.2, 2.2], 4.0, 5.0); // 冷蓝补光
+    addPanel("#DCC6A8", 0.72, [0, 2.4, -6.2], 5.2, 3.6); // 低强度暖金轮廓
+    addPanel("#1C2440", 0.5, [0, -4.5, 0], 10, 10); // 地面反弹
+    const env = pmrem.fromScene(envScene, 0.035);
+    scene.environment = env.texture;
+    scene.environmentIntensity = intensity;
+    return () => {
+      scene.environment = null;
+      env.dispose();
+      pmrem.dispose();
+      disposables.forEach((item) => item.dispose());
+    };
+  }, [gl, scene, intensity]);
+  return null;
+};
 
 /** 晶圆：圆形硅片 + 芯片网格；pattern 控制表面是否亮起精细图形 */
 const WaferDisc: React.FC<{
@@ -74,11 +120,11 @@ const WaferDisc: React.FC<{
       <group rotation={[0, spin, 0]}>
         <mesh>
           <cylinderGeometry args={[radius, radius, 0.045, 96]} />
-          <meshStandardMaterial color="#2A3A4C" metalness={0.82} roughness={0.3} />
+          <meshPhysicalMaterial color="#1B2634" metalness={0.96} roughness={0.18} clearcoat={0.4} clearcoatRoughness={0.22} envMapIntensity={1.7} />
         </mesh>
         <mesh position={[0, 0.026, 0]}>
           <cylinderGeometry args={[radius * 0.995, radius * 0.995, 0.004, 96]} />
-          <meshStandardMaterial color="#0A1220" metalness={0.9} roughness={0.26} />
+          <meshPhysicalMaterial color="#070D18" metalness={0.98} roughness={0.12} clearcoat={0.55} clearcoatRoughness={0.14} envMapIntensity={1.9} />
         </mesh>
         {cells.list.map((cell, index) => {
           const on = Math.max(0, Math.min(1, (reveal - cell.order) * 5));
@@ -90,8 +136,9 @@ const WaferDisc: React.FC<{
                 color={accent}
                 emissive={accent}
                 emissiveIntensity={(0.12 + pattern * shimmer * 1.1) * on}
-                metalness={0.7}
-                roughness={0.3}
+                metalness={0.86}
+                roughness={0.22}
+                envMapIntensity={1.5}
                 transparent
                 opacity={0.18 + on * 0.55}
               />
@@ -154,7 +201,8 @@ const DustField: React.FC<{
   color?: string;
   speed?: number;
   size?: number;
-}> = ({ frame, count = 90, radius = 1.6, yTop = 3.2, yBottom = -1.2, color = L.violetHot, speed = 0.004, size = 0.016 }) => {
+  opacity?: number;
+}> = ({ frame, count = 90, radius = 1.6, yTop = 3.2, yBottom = -1.2, color = L.violetHot, speed = 0.004, size = 0.016, opacity = 0.75 }) => {
   const geometry = useMemo(() => {
     const positions = new Float32Array(count * 3);
     for (let i = 0; i < count; i += 1) {
@@ -170,7 +218,7 @@ const DustField: React.FC<{
   }, [frame, count, radius, yTop, yBottom, speed]);
   return (
     <points geometry={geometry}>
-      <pointsMaterial color={color} size={size} sizeAttenuation transparent depthWrite={false} opacity={0.75} blending={THREE.AdditiveBlending} />
+      <pointsMaterial color={color} size={size} sizeAttenuation transparent depthWrite={false} opacity={opacity} blending={THREE.AdditiveBlending} />
     </points>
   );
 };
@@ -184,28 +232,37 @@ const LensElement: React.FC<{
   color?: string;
   frame?: number;
   highlight?: number;
-}> = ({ y, radius, thickness = 0.26, opacity = 0.32, color = L.ice, frame = 0, highlight = 0 }) => {
+}> = ({ y, radius, thickness = 0.26, opacity = 0.32, frame = 0, highlight = 0 }) => {
   const sheen = 0.5 + Math.sin(frame * 0.06 + y * 3) * 0.15;
   return (
     <group position={[0, y, 0]}>
       <mesh scale={[1, thickness / radius, 1]}>
-        <sphereGeometry args={[radius, 48, 32]} />
+        <sphereGeometry args={[radius, 56, 36]} />
         <meshPhysicalMaterial
-          color={color}
-          transparent
-          opacity={opacity}
-          roughness={0.04}
-          metalness={0.08}
+          color="#E8F0FF"
+          transmission={0.9}
+          thickness={thickness * (1.4 + opacity * 1.2)}
+          ior={1.52}
+          roughness={0.015}
+          metalness={0}
           clearcoat={1}
-          clearcoatRoughness={0.05}
+          clearcoatRoughness={0.02}
+          attenuationColor="#B4C2FF"
+          attenuationDistance={3.2 + opacity * 3.2}
           emissive={L.violet}
-          emissiveIntensity={0.04 + highlight * 0.14}
-          depthWrite={false}
+          emissiveIntensity={0.01 + highlight * 0.05}
+          envMapIntensity={1.6}
+          specularIntensity={1}
         />
+      </mesh>
+      {/* 镜片边缘的镀膜反光：紫、青双色分离 */}
+      <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, thickness * 0.12, 0]}>
+        <torusGeometry args={[radius * 0.93, 0.006, 8, 96]} />
+        <meshBasicMaterial color={L.cyan} transparent opacity={0.14 + sheen * 0.1 + highlight * 0.12} blending={THREE.AdditiveBlending} depthWrite={false} />
       </mesh>
       <mesh rotation={[Math.PI / 2, 0, 0]}>
         <torusGeometry args={[radius * 1.004, 0.016, 10, 96]} />
-        <meshStandardMaterial color="#2B3A52" metalness={0.9} roughness={0.28} emissive={L.violet} emissiveIntensity={0.08 + highlight * 0.25} />
+        <meshPhysicalMaterial color="#2B3A52" metalness={0.95} roughness={0.2} clearcoat={0.4} envMapIntensity={1.8} emissive={L.violet} emissiveIntensity={0.08 + highlight * 0.25} />
       </mesh>
       <mesh rotation={[Math.PI / 2, 0, 0]}>
         <torusGeometry args={[radius * 0.99, 0.008, 8, 96]} />
@@ -244,7 +301,7 @@ const Reticle: React.FC<{
     <group position={[0, y, 0]} rotation={[tilt, 0, 0]}>
       <mesh>
         <boxGeometry args={[half * 2, 0.05, half * 2]} />
-        <meshPhysicalMaterial color="#9DB2D8" transparent opacity={0.16} roughness={0.05} metalness={0.1} clearcoat={1} depthWrite={false} />
+        <meshPhysicalMaterial color="#C4D6F5" transmission={0.78} thickness={0.2} ior={1.46} roughness={0.02} metalness={0} clearcoat={1} clearcoatRoughness={0.02} envMapIntensity={2} depthWrite={false} />
       </mesh>
       <mesh position={[0, 0.028, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[half * 2, half * 2]} />
@@ -278,7 +335,7 @@ export const S1Hook: React.FC<ShotProps> = ({ frame, dur }) => {
         {...SIZE}
         bg={L.bg}
         env={0.34}
-        cam={{ pos: [0.9 + push * 0.3, 2.4 - push * 0.25, 5.4 - push * 0.75], look: [0, 0.02, 0], fov: 44 }}
+        cam={{ pos: [Math.sin(-0.55 + push * 0.32) * (5.9 - push * 0.8) + 0.45, 2.15 - push * 0.25, Math.cos(-0.55 + push * 0.32) * (5.9 - push * 0.8)], look: [0, 0.05, 0], fov: 43 }}
       >
         <StudioLights keyIntensity={1.6} rimColor={L.violet} rimIntensity={28} fillColor={L.violetDeep} />
         <StageFloor y={-0.62} color="#05070F" />
@@ -293,6 +350,7 @@ export const S1Hook: React.FC<ShotProps> = ({ frame, dur }) => {
           <Beam from={[0, 3.4, 0]} to={[0, 0.06, 0]} rTop={0.015} rBottom={0.55} opacity={0.16} color={L.violetHot} />
           <DustField frame={frame} radius={1.5} yTop={3.0} yBottom={0.1} speed={0.0045} />
         </group>
+        <CinemaEnv intensity={0.8} />
       </ThreeStage>
       <LithoGradient />
       <div style={{ position: "absolute", left: 72, top: 150, opacity: titleIn, fontFamily: FONT_SANS, pointerEvents: "none" }}>
@@ -325,7 +383,7 @@ export const S2Chain: React.FC<ShotProps> = ({ frame, dur }) => {
         {...SIZE}
         bg={L.bg}
         env={0.34}
-        cam={{ pos: [0.85 - push * 0.25, 2.3 - push * 0.35, 5.3 - push * 0.5], look: [0, 0.3, 0], fov: 44 }}
+        cam={{ pos: [Math.sin(-0.6 + push * 0.42) * (5.8 - push * 0.45) + 0.35, 2.55 - push * 0.35, Math.cos(-0.6 + push * 0.42) * (5.8 - push * 0.45)], look: [0, 0.32, 0], fov: 43 }}
       >
         <StudioLights keyIntensity={1.8} rimColor={L.violet} rimIntensity={22} fillColor={L.violetDeep} />
         <StageFloor y={-0.62} color="#05070F" />
@@ -371,6 +429,7 @@ export const S2Chain: React.FC<ShotProps> = ({ frame, dur }) => {
           <Beam from={[0, 3.3, 0]} to={[0, 0.6, 0]} rTop={0.03} rBottom={0.7} opacity={progress(frame, dur * 0.26, dur * 0.4) * 0.13} color={L.violetHot} />
           <DustField frame={frame} radius={1.2} yTop={2.7} yBottom={0.5} color={L.violetHot} speed={0.006} size={0.015} />
         </group>
+        <CinemaEnv intensity={0.8} />
       </ThreeStage>
       <LithoGradient />
       <LithoScrim />
@@ -425,7 +484,7 @@ export const S3Coat: React.FC<ShotProps> = ({ frame, dur }) => {
         {...SIZE}
         bg={L.bg}
         env={0.34}
-        cam={{ pos: [1.0 - push * 0.2, 2.35 - push * 0.28, 5.25 - push * 0.3], look: [0, 0.4, 0], fov: 44 }}
+        cam={{ pos: [Math.sin(0.35 - push * 0.25) * (5.6 - push * 0.4) + 0.5, 2.65 - push * 0.3, Math.cos(0.35 - push * 0.25) * (5.6 - push * 0.4)], look: [0, 0.42, 0], fov: 43 }}
       >
         <StudioLights keyIntensity={1.7} rimColor={bake > 0.1 ? L.copper : L.violet} rimIntensity={20 + bake * 14} fillColor={L.violetDeep} />
         <StageFloor y={-0.7} color="#05070F" />
@@ -445,7 +504,7 @@ export const S3Coat: React.FC<ShotProps> = ({ frame, dur }) => {
           <group position={[0, -0.16, 0]} rotation={[-Math.PI / 2, 0, 0]}>
             <mesh>
               <circleGeometry args={[Math.min(1.6, filmRadius), 80]} />
-              <meshPhysicalMaterial color={L.resist} transparent opacity={0.3 + spread * 0.42} roughness={0.05} metalness={0.25} clearcoat={1} clearcoatRoughness={0.03} side={THREE.DoubleSide} emissive={L.violet} emissiveIntensity={0.18 + bakedGlow(bake)} />
+              <meshPhysicalMaterial color={L.resist} transparent opacity={0.3 + spread * 0.42} roughness={0.04} metalness={0.25} clearcoat={1} clearcoatRoughness={0.02} envMapIntensity={1.8} side={THREE.DoubleSide} emissive={L.violet} emissiveIntensity={0.18 + bakedGlow(bake)} />
             </mesh>
             {Array.from({ length: 5 }, (_, i) => (
               <mesh key={i} rotation={[0, 0, frame * 0.14 + i * 1.26]} position={[0, 0.005, 0]}>
@@ -492,6 +551,7 @@ export const S3Coat: React.FC<ShotProps> = ({ frame, dur }) => {
             })
           : null}
         <DustField frame={frame} radius={1.4} yTop={2.8} yBottom={0.0} color={bake > 0.4 ? L.copper : L.violetHot} speed={0.004} size={0.013} />
+        <CinemaEnv intensity={0.8} />
       </ThreeStage>
       <LithoGradient />
       <LithoTitle index="03 / SPIN COATING" title={"旋转涂覆\n百纳米厚的均匀薄膜"} subtitle="SPIN COAT · SOFT BAKE" opacity={tr(frame, 6, 28, 0, 1)} />
@@ -515,7 +575,7 @@ export const S4Duv: React.FC<ShotProps> = ({ frame, dur }) => {
         {...SIZE}
         bg={L.bg}
         env={0.34}
-        cam={{ pos: [1.15 - push * 0.35, 1.25 - push * 0.25, 4.7 - push * 0.55], look: [0, 0.22, 0], fov: 44 }}
+        cam={{ pos: [Math.sin(0.42 - push * 0.18) * (5.05 - push * 0.85), 1.75 - push * 1.05, Math.cos(0.42 - push * 0.18) * (5.05 - push * 0.85)], look: [0, 0.34 - push * 0.27, 0], fov: 43 }}
       >
         <StudioLights keyIntensity={1.6} rimColor={L.violet} rimIntensity={24} fillColor={L.violetDeep} />
         <StageFloor y={-1.25} color="#05070F" />
@@ -538,6 +598,17 @@ export const S4Duv: React.FC<ShotProps> = ({ frame, dur }) => {
         <Beam from={[0, 2.24, 0]} to={[0, 0.84, 0]} rTop={0.18} rBottom={0.48} opacity={0.16 * lightOn} color={L.violetHot} />
         <group rotation={[0, 0.34 - push * 0.16, 0]}>
           <Reticle y={0.72} half={1.0} frame={frame} reveal={retIn} />
+          {/* 掩模处的横向变形光斑：模拟镜头眩光 */}
+          <group position={[0, 0.82, 0]} rotation={[0, 0.5 - push * 0.45, 0]}>
+            <mesh>
+              <planeGeometry args={[3.8, 0.05]} />
+              <meshBasicMaterial color={L.violetHot} transparent opacity={0.34 * lightOn} blending={THREE.AdditiveBlending} depthWrite={false} side={THREE.DoubleSide} />
+            </mesh>
+            <mesh rotation={[0, 0, Math.PI / 2]}>
+              <planeGeometry args={[1.5, 0.035]} />
+              <meshBasicMaterial color={L.violetHot} transparent opacity={0.26 * lightOn} blending={THREE.AdditiveBlending} depthWrite={false} side={THREE.DoubleSide} />
+            </mesh>
+          </group>
           {/* 掩模下方的空间光场：明暗相间的平行光束 */}
           {rays.map((x, i) => {
             const bright = 0.45 + 0.55 * Math.abs(Math.sin(i * 1.9 + 0.7));
@@ -558,6 +629,7 @@ export const S4Duv: React.FC<ShotProps> = ({ frame, dur }) => {
           </group>
         </group>
         <DustField frame={frame} radius={1.25} yTop={2.3} yBottom={-0.5} color={L.violetHot} speed={0.005} size={0.015} />
+        <CinemaEnv intensity={0.8} />
       </ThreeStage>
       <LithoGradient />
       <LithoScrim />
@@ -573,8 +645,8 @@ export const S5Optics: React.FC<ShotProps> = ({ frame, dur }) => {
   const focus = progress(frame, dur * 0.08, dur * 0.5);
   const immerse = progress(frame, dur * 0.5, dur * 0.78);
   const waterFill = progress(frame, dur * 0.54, dur * 0.72);
-  const camY = 2.0 - push * 1.55;
-  const lookY = 0.75 - push * 1.2;
+  const camY = 2.15 - push * 2.0;
+  const lookY = 0.9 - push * 1.6;
   const lenses = [
     { y: 2.0, r: 0.92, o: 0.3 },
     { y: 1.36, r: 0.8, o: 0.32 },
@@ -588,7 +660,7 @@ export const S5Optics: React.FC<ShotProps> = ({ frame, dur }) => {
         {...SIZE}
         bg={L.bg}
         env={0.34}
-        cam={{ pos: [1.35 - push * 0.55, camY, 4.35 - push * 0.55], look: [0, lookY, 0], fov: 44 }}
+        cam={{ pos: [Math.sin(0.36 - push * 0.25) * (4.75 - push * 0.7), camY, Math.cos(0.36 - push * 0.25) * (4.75 - push * 0.7)], look: [0, lookY, 0], fov: 43 }}
       >
         <StudioLights keyIntensity={1.5} rimColor={L.violet} rimIntensity={18} fillColor={L.water} />
         <StageFloor y={-1.5} color="#05070F" />
@@ -640,6 +712,15 @@ export const S5Optics: React.FC<ShotProps> = ({ frame, dur }) => {
             <circleGeometry args={[0.09 + focus * 0.05 + Math.sin(frame * 0.25) * 0.008, 32]} />
             <meshBasicMaterial color={L.violetHot} transparent opacity={0.45 + focus * 0.35} blending={THREE.AdditiveBlending} depthWrite={false} side={THREE.DoubleSide} />
           </mesh>
+          {/* 焦面光晕 */}
+          <mesh position={[0, -0.965, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+            <planeGeometry args={[1.05 * (0.4 + focus * 0.6), 0.018]} />
+            <meshBasicMaterial color={L.cyanHot} transparent opacity={focus * 0.34} blending={THREE.AdditiveBlending} depthWrite={false} side={THREE.DoubleSide} />
+          </mesh>
+          <mesh position={[0, -0.965, 0]} rotation={[-Math.PI / 2, 0.6, 0]}>
+            <planeGeometry args={[0.8 * (0.4 + focus * 0.6), 0.016]} />
+            <meshBasicMaterial color={L.violetHot} transparent opacity={focus * 0.36} blending={THREE.AdditiveBlending} depthWrite={false} side={THREE.DoubleSide} />
+          </mesh>
           {[-0.3, 0, 0.3].map((z, i) => (
             <mesh key={i} position={[0, -0.97, z]} rotation={[-Math.PI / 2, 0, 0]}>
               <planeGeometry args={[1.5, 0.05]} />
@@ -648,6 +729,7 @@ export const S5Optics: React.FC<ShotProps> = ({ frame, dur }) => {
           ))}
         </group>
         <DustField frame={frame} radius={1.1} yTop={3.0} yBottom={-0.4} color={L.violetHot} speed={0.006} size={0.013} />
+        <CinemaEnv intensity={0.8} />
       </ThreeStage>
       <LithoGradient />
       <LithoScrim />
@@ -675,7 +757,7 @@ export const S6Develop: React.FC<ShotProps> = ({ frame, dur }) => {
         {...SIZE}
         bg={L.bg}
         env={0.34}
-        cam={{ pos: [0.65 - push * 0.28, 1.95 - push * 0.22, 4.95 - push * 0.45], look: [0, -0.3, 0], fov: 42 }}
+        cam={{ pos: [Math.sin(0.28 - push * 0.2) * (5.15 - push * 0.65), 1.95 - push * 0.35, Math.cos(0.28 - push * 0.2) * (5.15 - push * 0.65)], look: [0, -0.3, 0], fov: 42 }}
       >
         <StudioLights keyIntensity={1.8} rimColor={L.violet} rimIntensity={22} fillColor={L.water} />
         <StageFloor y={-0.85} color="#05070F" />
@@ -739,6 +821,7 @@ export const S6Develop: React.FC<ShotProps> = ({ frame, dur }) => {
           <Beam from={[frontX, 1.4, 0]} to={[frontX, -0.4, 0]} rTop={0.05} rBottom={0.28} opacity={0.1 * liquidOn * (1 - flow)} color={L.cyanHot} />
           <DustField frame={frame} radius={1.5} yTop={1.6} yBottom={-0.3} color={L.violetHot} speed={0.006} size={0.014} />
         </group>
+        <CinemaEnv intensity={0.8} />
       </ThreeStage>
       <LithoGradient />
       <LithoScrim />
@@ -756,18 +839,18 @@ export const S7Stack: React.FC<ShotProps> = ({ frame, dur }) => {
   const layers = 8;
   const towerStart = 0.28;
   const reveal = progress(frame, dur * 0.84, dur * 0.96);
-  const camAngle = -0.5 + push * 0.55;
-  const camY = 2.5 + push * 0.35;
+  const camAngle = -0.62 + push * 0.74;
+  const camY = 2.75 - push * 0.32;
   const lookY = -0.1 + progress(frame, dur * towerStart, dur * 0.92) * 0.26;
   const grid = Array.from({ length: 5 }, (_, i) => (i - 2) * 0.37);
-  const dist = 5.4 * (1 - reveal * 0.14);
+  const dist = 5.65 * (1 - reveal * 0.13);
   return (
     <Shell>
       <ThreeStage
         {...SIZE}
         bg={L.bg}
         env={0.34}
-        cam={{ pos: [Math.sin(camAngle) * dist, camY, Math.cos(camAngle) * dist], look: [0, lookY, 0], fov: 44 }}
+        cam={{ pos: [Math.sin(camAngle) * dist, camY, Math.cos(camAngle) * dist], look: [0, lookY, 0], fov: 43 }}
       >
         <StudioLights keyIntensity={1.7} rimColor={L.copper} rimIntensity={22} fillColor={L.violetDeep} />
         <StageFloor y={-0.95} color="#05070F" />
@@ -804,18 +887,18 @@ export const S7Stack: React.FC<ShotProps> = ({ frame, dur }) => {
               <group key={layer} position={[0, y, 0]} rotation={[0, yaw, 0]}>
                 <mesh>
                   <boxGeometry args={[2.05, 0.03, 2.05]} />
-                  <meshPhysicalMaterial color="#1E2C4E" transparent opacity={0.2 * on} roughness={0.08} metalness={0.35} clearcoat={1} depthWrite={false} emissive={L.violet} emissiveIntensity={0.07 * on} />
+                  <meshPhysicalMaterial color="#22335C" transparent opacity={0.24 * on} roughness={0.05} metalness={0.25} clearcoat={1} clearcoatRoughness={0.04} envMapIntensity={2} depthWrite={false} emissive={L.violet} emissiveIntensity={0.07 * on} />
                 </mesh>
                 <mesh>
                   <boxGeometry args={[2.07, 0.036, 2.07]} />
-                  <meshBasicMaterial color={L.violet} wireframe transparent opacity={0.1 * on} />
+                  <meshBasicMaterial color={L.violet} wireframe transparent opacity={0.15 * on} />
                 </mesh>
                 {grid.map((x, i) => {
                   const pulse = 0.5 + 0.5 * Math.sin(frame * 0.1 + layer * 0.9 + i * 0.7);
                   return (
                     <mesh key={i} position={[x, 0.026, 0]}>
                       <boxGeometry args={[0.075, 0.024, 1.9]} />
-                      <meshStandardMaterial color="#A9663C" emissive={L.gold} emissiveIntensity={(0.04 + pulse * 0.13) * on} metalness={0.96} roughness={0.22} transparent opacity={on} />
+                      <meshStandardMaterial color="#B57A50" emissive={L.gold} emissiveIntensity={(0.015 + pulse * 0.06) * on} metalness={0.98} roughness={0.18} envMapIntensity={1.9} transparent opacity={on} />
                     </mesh>
                   );
                 })}
@@ -824,7 +907,7 @@ export const S7Stack: React.FC<ShotProps> = ({ frame, dur }) => {
                   ? [grid[1], grid[3], grid[0]].map((x, k) => (
                       <mesh key={`v-${k}`} position={[k === 2 ? 1.65 : x, -0.068, grid[(k * 2 + layer) % grid.length]]}>
                         <cylinderGeometry args={[0.026, 0.026, 0.14, 10]} />
-                        <meshStandardMaterial color={L.goldHot} emissive={L.goldHot} emissiveIntensity={(0.18 + 0.16 * Math.sin(frame * 0.14 + k + layer)) * on} metalness={0.92} roughness={0.24} transparent opacity={on} />
+                        <meshStandardMaterial color={L.goldHot} emissive={L.goldHot} emissiveIntensity={(0.18 + 0.16 * Math.sin(frame * 0.14 + k + layer)) * on} metalness={0.96} roughness={0.18} envMapIntensity={2.2} transparent opacity={on} />
                       </mesh>
                     ))
                   : null}
@@ -844,6 +927,7 @@ export const S7Stack: React.FC<ShotProps> = ({ frame, dur }) => {
         </group>
         <DataStream frame={frame} from={[-0.2, 1.7, 1.9]} to={[1.1, 1.3, -0.6]} count={50} spread={0.5} color={L.goldHot} speed={0.007} lift={0.7} size={0.015} />
         <DustField frame={frame} radius={1.4} yTop={2.6} yBottom={-0.5} color={L.violetHot} speed={0.005} size={0.012} />
+        <CinemaEnv intensity={0.8} />
       </ThreeStage>
       <LithoGradient />
       <LithoScrim />
