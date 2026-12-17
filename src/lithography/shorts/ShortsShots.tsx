@@ -34,7 +34,7 @@ const Shell: React.FC<{ children: React.ReactNode }> = ({ children }) => (
 );
 
 /** CC0 影棚 HDRI（Poly Haven studio_small_08）作为 IBL：给金属与玻璃真实的环境反射 */
-const CinemaEnv: React.FC<{ intensity?: number }> = ({ intensity = 0.85 }) => {
+export const CinemaEnv: React.FC<{ intensity?: number }> = ({ intensity = 0.85 }) => {
   const gl = useThree((state) => state.gl);
   const scene = useThree((state) => state.scene);
   useLayoutEffect(() => {

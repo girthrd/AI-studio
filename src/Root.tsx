@@ -24,6 +24,16 @@ import {
   LITHOGRAPHY_SHORTS_FRAMES,
   LithographyShorts,
 } from "./lithography/shorts/ShortsVideo";
+import {
+  BALL_FPS_EXPORT,
+  BALL_FRAMES_EXPORT,
+  BallCollision,
+} from "./vibe/ball/BallCollision";
+import {
+  VIBE_KIT_FPS,
+  VIBE_KIT_FRAMES,
+  VibeKitShowcase,
+} from "./vibe/VibeKitShowcase";
 
 const FPS = 30;
 const DURATION = 45 * FPS;
@@ -430,6 +440,22 @@ export const RemotionRoot: React.FC = () => {
         component={LithographyShorts}
         durationInFrames={LITHOGRAPHY_SHORTS_FRAMES}
         fps={LITHOGRAPHY_SHORTS_FPS}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="BallCollision"
+        component={BallCollision}
+        durationInFrames={BALL_FRAMES_EXPORT}
+        fps={BALL_FPS_EXPORT}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="VibeMotionKit"
+        component={VibeKitShowcase}
+        durationInFrames={VIBE_KIT_FRAMES}
+        fps={VIBE_KIT_FPS}
         width={1080}
         height={1920}
       />
