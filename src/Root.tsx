@@ -39,6 +39,8 @@ import {
   INFINITE_GEARS_FRAMES,
   InfiniteGears,
 } from "./vibe/gear/InfiniteGears";
+import { FILM_FRAMES, FUTURE_FPS, TopicFilm } from "./future/Film";
+import { FUTURE_FILMS } from "./future/films";
 
 const FPS = 30;
 const DURATION = 45 * FPS;
@@ -472,6 +474,18 @@ export const RemotionRoot: React.FC = () => {
         width={1080}
         height={1920}
       />
+      {FUTURE_FILMS.map((film) => (
+        <Composition
+          key={film.id}
+          id={film.id}
+          component={TopicFilm}
+          durationInFrames={FILM_FRAMES}
+          fps={FUTURE_FPS}
+          width={1080}
+          height={1920}
+          defaultProps={{ film }}
+        />
+      ))}
     </>
   );
 };
