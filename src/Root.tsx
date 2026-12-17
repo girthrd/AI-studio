@@ -34,6 +34,11 @@ import {
   VIBE_KIT_FRAMES,
   VibeKitShowcase,
 } from "./vibe/VibeKitShowcase";
+import {
+  INFINITE_GEARS_FPS,
+  INFINITE_GEARS_FRAMES,
+  InfiniteGears,
+} from "./vibe/gear/InfiniteGears";
 
 const FPS = 30;
 const DURATION = 45 * FPS;
@@ -456,6 +461,14 @@ export const RemotionRoot: React.FC = () => {
         component={VibeKitShowcase}
         durationInFrames={VIBE_KIT_FRAMES}
         fps={VIBE_KIT_FPS}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="InfiniteGears"
+        component={InfiniteGears}
+        durationInFrames={INFINITE_GEARS_FRAMES}
+        fps={INFINITE_GEARS_FPS}
         width={1080}
         height={1920}
       />

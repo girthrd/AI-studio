@@ -12,6 +12,7 @@ export const VIBE = {
   violet: "#9B8CFF",
   violetHot: "#E4DEFF",
   cyan: "#6FE4F5",
+  cyanHot: "#D6F7FF",
   pink: "#FF7AC8",
   lime: "#B8FF6A",
   line: "rgba(170,180,255,0.16)",
