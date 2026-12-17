@@ -8,7 +8,17 @@ export type SceneKey =
   | "lidar"
   | "cooling"
   | "bci"
-  | "satellite";
+  | "satellite"
+  | "agent"
+  | "vibecode"
+  | "robot"
+  | "glasses"
+  | "ondevice"
+  | "moe"
+  | "videogen"
+  | "deepfake"
+  | "companion"
+  | "evtol";
 
 export type Shot = "wide" | "mid" | "macro" | "orbit" | "top" | "drift";
 
