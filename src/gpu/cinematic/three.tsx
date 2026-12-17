@@ -95,6 +95,7 @@ export const ThreeStage: React.FC<{
   shadows?: boolean;
   exposure?: number;
   filmic?: boolean;
+  dpr?: number;
 }> = ({
   cam,
   children,
@@ -106,11 +107,12 @@ export const ThreeStage: React.FC<{
   shadows = false,
   exposure = 1,
   filmic = false,
+  dpr = 1,
 }) => (
   <ThreeCanvas
     width={width}
     height={height}
-    dpr={1}
+    dpr={dpr}
     camera={{ fov: cam.fov ?? 38, position: cam.pos, near: 0.1, far: 120 }}
     gl={{ antialias: true }}
     style={{ width: "100%", height: "100%", backgroundColor: bg }}

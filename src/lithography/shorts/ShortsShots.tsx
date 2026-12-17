@@ -279,6 +279,11 @@ const LensElement: React.FC<{
           emissiveIntensity={0.02 + highlight * 0.06}
           envMapIntensity={1.15}
           specularIntensity={1}
+          /* 镀膜干涉色 + 真实色散，让高光边缘出现细微紫青分离 */
+          iridescence={0.55}
+          iridescenceIOR={1.38}
+          iridescenceThicknessRange={[180, 520]}
+          dispersion={1.4}
         />
       </mesh>
       {/* 镜片边缘的镀膜反光：紫、青双色分离 */}
@@ -454,6 +459,7 @@ export const S1Hook: React.FC<ShotProps> = ({ frame, dur }) => {
     <Shell>
       <ThreeStage
         {...SIZE}
+        dpr={1.5}
         bg={L.bg}
         env={0.34}
         shadows
@@ -532,6 +538,7 @@ export const S2Chain: React.FC<ShotProps> = ({ frame, dur }) => {
     <Shell>
       <ThreeStage
         {...SIZE}
+        dpr={1.5}
         bg={L.bg}
         env={0.34}
         shadows
@@ -637,6 +644,7 @@ export const S3Coat: React.FC<ShotProps> = ({ frame, dur }) => {
     <Shell>
       <ThreeStage
         {...SIZE}
+        dpr={1.5}
         bg={L.bg}
         env={0.34}
         shadows
@@ -646,15 +654,40 @@ export const S3Coat: React.FC<ShotProps> = ({ frame, dur }) => {
       >
         <StudioLights keyIntensity={1.7} rimColor={bake > 0.1 ? L.copper : L.violet} rimIntensity={20 + bake * 14} fillColor={L.violetDeep} />
         <StageFloor y={-0.7} color="#05070F" />
-        {/* 匀胶机转盘 */}
+        {/* 匀胶机转盘：金属卡盘、同心导流槽、碗沿与电机轴 */}
         <group position={[0, 0, 0]}>
           <mesh position={[0, -0.46, 0]}>
-            <cylinderGeometry args={[1.3, 1.5, 0.42, 56]} />
-            <meshStandardMaterial color="#141C2A" metalness={0.9} roughness={0.32} />
+            <cylinderGeometry args={[1.3, 1.5, 0.42, 96]} />
+            <meshPhysicalMaterial
+              color="#141C2A"
+              metalness={0.9}
+              roughness={0.55}
+              roughnessMap={pbr.brushedR}
+              normalMap={pbr.brushedN}
+              normalScale={new THREE.Vector2(0.4, 0.4)}
+              clearcoat={0.3}
+              envMapIntensity={1.5}
+            />
           </mesh>
+          {/* 卡盘顶面同心导流环 */}
+          {[0.55, 0.9, 1.2].map((r, i) => (
+            <mesh key={`groove-${i}`} position={[0, -0.248, 0]} rotation={[Math.PI / 2, 0, 0]}>
+              <torusGeometry args={[r, 0.01, 8, 72]} />
+              <meshStandardMaterial color="#2B3A52" metalness={0.95} roughness={0.3} envMapIntensity={1.3} />
+            </mesh>
+          ))}
           <mesh position={[0, -0.25, 0]} rotation={[Math.PI / 2, 0, 0]}>
             <torusGeometry args={[1.32, 0.018, 10, 80]} />
             <meshBasicMaterial color={L.violet} transparent opacity={0.22 + spinUp * 0.2} />
+          </mesh>
+          {/* 防溅碗沿与底部电机轴 */}
+          <mesh position={[0, -0.52, 0]} rotation={[Math.PI / 2, 0, 0]}>
+            <torusGeometry args={[1.56, 0.032, 12, 96]} />
+            <meshStandardMaterial color="#22304A" metalness={0.94} roughness={0.34} envMapIntensity={1.5} />
+          </mesh>
+          <mesh position={[0, -0.86, 0]}>
+            <cylinderGeometry args={[0.24, 0.28, 0.4, 40]} />
+            <meshStandardMaterial color="#1B2638" metalness={0.92} roughness={0.36} envMapIntensity={1.3} />
           </mesh>
         </group>
         <group rotation={[0, spinAngle, 0]}>
@@ -746,10 +779,12 @@ export const S4Duv: React.FC<ShotProps> = ({ frame, dur }) => {
   const lightOn = progress(frame, dur * 0.04, dur * 0.24);
   const field = progress(frame, dur * 0.3, dur * 0.64);
   const rays = [-0.76, -0.57, -0.38, -0.19, 0, 0.19, 0.38, 0.57, 0.76];
+  const pbr = usePbr();
   return (
     <Shell>
       <ThreeStage
         {...SIZE}
+        dpr={1.5}
         bg={L.bg}
         env={0.34}
         shadows
@@ -762,8 +797,32 @@ export const S4Duv: React.FC<ShotProps> = ({ frame, dur }) => {
         {/* 193 nm 深紫外光源 */}
         <group position={[0, 2.4, 0]}>
           <mesh>
-            <cylinderGeometry args={[0.36, 0.5, 0.3, 40]} />
-            <meshStandardMaterial color="#182238" metalness={0.9} roughness={0.3} />
+            <cylinderGeometry args={[0.36, 0.5, 0.3, 64]} />
+            <meshPhysicalMaterial
+              color="#182238"
+              metalness={0.92}
+              roughness={0.5}
+              roughnessMap={pbr.brushedR}
+              normalMap={pbr.brushedN}
+              normalScale={new THREE.Vector2(0.4, 0.4)}
+              clearcoat={0.35}
+              envMapIntensity={1.6}
+            />
+          </mesh>
+          {/* 光源外壳散热环：三层阶梯金属环 */}
+          {[
+            { y: -0.1, r: 0.485 },
+            { y: -0.01, r: 0.445 },
+            { y: 0.08, r: 0.405 },
+          ].map((ring, i) => (
+            <mesh key={`fin-${i}`} position={[0, ring.y, 0]} rotation={[Math.PI / 2, 0, 0]}>
+              <torusGeometry args={[ring.r, 0.022, 10, 64]} />
+              <meshStandardMaterial color="#2C3A52" metalness={0.95} roughness={0.32} envMapIntensity={1.5} />
+            </mesh>
+          ))}
+          <mesh position={[0, 0.17, 0]}>
+            <cylinderGeometry args={[0.22, 0.3, 0.06, 40]} />
+            <meshStandardMaterial color="#101a2b" metalness={0.9} roughness={0.38} envMapIntensity={1.2} />
           </mesh>
           <mesh position={[0, -0.17, 0]} rotation={[Math.PI / 2, 0, 0]}>
             <torusGeometry args={[0.44, 0.028, 10, 64]} />
@@ -838,6 +897,7 @@ export const S5Optics: React.FC<ShotProps> = ({ frame, dur }) => {
     <Shell>
       <ThreeStage
         {...SIZE}
+        dpr={1.5}
         bg={L.bg}
         env={0.34}
         shadows
@@ -853,6 +913,22 @@ export const S5Optics: React.FC<ShotProps> = ({ frame, dur }) => {
           <Beam from={[0, 3.2, 0]} to={[0, 1.95, 0]} rTop={0.08} rBottom={0.42} opacity={0.16} color={L.violetHot} />
           {lenses.map((lens, i) => (
             <LensElement key={i} y={lens.y} radius={lens.r} opacity={lens.o} frame={frame} highlight={focus * (1 - i * 0.12)} />
+          ))}
+          {/* 镜筒导轨与上下固定环：把独立镜片连接成真实投影物镜模组 */}
+          {Array.from({ length: 3 }, (_, i) => {
+            const ang = (i / 3) * Math.PI * 2 + 0.55;
+            return (
+              <mesh key={`rod-${i}`} position={[Math.cos(ang) * 1.0, 0.82, Math.sin(ang) * 1.0]}>
+                <cylinderGeometry args={[0.018, 0.018, 2.78, 16]} />
+                <meshPhysicalMaterial color="#56657E" metalness={0.98} roughness={0.32} clearcoat={0.4} envMapIntensity={1.9} />
+              </mesh>
+            );
+          })}
+          {[2.22, -0.58].map((y, i) => (
+            <mesh key={`cage-${i}`} position={[0, y, 0]} rotation={[Math.PI / 2, 0, 0]}>
+              <torusGeometry args={[1.0, 0.024, 12, 96]} />
+              <meshPhysicalMaterial color="#3E4C64" metalness={0.96} roughness={0.35} clearcoat={0.3} envMapIntensity={1.8} />
+            </mesh>
           ))}
           {/* 4:1 缩束光锥 */}
           <Beam from={[0, 1.95, 0]} to={[0, -0.58, 0]} rTop={0.82} rBottom={0.055} opacity={0.11 * focus} color={L.violet} />
@@ -938,6 +1014,7 @@ export const S6Develop: React.FC<ShotProps> = ({ frame, dur }) => {
     <Shell>
       <ThreeStage
         {...SIZE}
+        dpr={1.5}
         bg={L.bg}
         env={0.34}
         shadows
@@ -1040,6 +1117,7 @@ export const S7Stack: React.FC<ShotProps> = ({ frame, dur }) => {
     <Shell>
       <ThreeStage
         {...SIZE}
+        dpr={1.5}
         bg={L.bg}
         env={0.34}
         shadows
