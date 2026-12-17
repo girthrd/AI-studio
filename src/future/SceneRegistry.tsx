@@ -5,6 +5,8 @@ import { AttentionScene, CotScene, DiffusionScene, GpuScene } from "./scenesInte
 import { BciScene, CoolingScene, HbmScene, LidarScene, QuantumScene, SatelliteScene } from "./scenesInfra";
 import { AgentScene, GlassesScene, OnDeviceScene, RobotScene, VibeCodeScene } from "./scenesTrendsA";
 import { CompanionScene, DeepfakeScene, EvtolScene, MoeScene, VideoGenScene } from "./scenesTrendsB";
+import { BatteryScene, FusionScene, PhotonicsScene, ProteinScene, RagScene } from "./scenesNextA";
+import { AlignmentScene, DigitalHumanScene, E2eScene, EducationScene, RocketScene } from "./scenesNextB";
 
 export const SCENES: Record<SceneKey, React.FC<SceneProps>> = {
   attention: AttentionScene,
@@ -27,4 +29,14 @@ export const SCENES: Record<SceneKey, React.FC<SceneProps>> = {
   deepfake: DeepfakeScene,
   companion: CompanionScene,
   evtol: EvtolScene,
+  rag: RagScene,
+  battery: BatteryScene,
+  photonics: PhotonicsScene,
+  protein: ProteinScene,
+  fusion: FusionScene,
+  alignment: AlignmentScene,
+  digitalhuman: DigitalHumanScene,
+  education: EducationScene,
+  e2e: E2eScene,
+  rocket: RocketScene,
 };

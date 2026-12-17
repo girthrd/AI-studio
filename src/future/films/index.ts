@@ -19,6 +19,16 @@ import { VIDEOGEN_FILM } from "./videogen";
 import { DEEPFAKE_FILM } from "./deepfake";
 import { COMPANION_FILM } from "./companion";
 import { EVTOL_FILM } from "./evtol";
+import { RAG_FILM } from "./rag";
+import { BATTERY_FILM } from "./battery";
+import { PHOTONICS_FILM } from "./photonics";
+import { PROTEIN_FILM } from "./protein";
+import { FUSION_FILM } from "./fusion";
+import { ALIGNMENT_FILM } from "./alignment";
+import { DIGITALHUMAN_FILM } from "./digitalhuman";
+import { EDUCATION_FILM } from "./education";
+import { E2E_FILM } from "./e2e";
+import { ROCKET_FILM } from "./rocket";
 
 export const FUTURE_FILMS: FilmDef[] = [
   ATTENTION_FILM,
@@ -41,4 +51,14 @@ export const FUTURE_FILMS: FilmDef[] = [
   DEEPFAKE_FILM,
   COMPANION_FILM,
   EVTOL_FILM,
+  RAG_FILM,
+  BATTERY_FILM,
+  PHOTONICS_FILM,
+  PROTEIN_FILM,
+  FUSION_FILM,
+  ALIGNMENT_FILM,
+  DIGITALHUMAN_FILM,
+  EDUCATION_FILM,
+  E2E_FILM,
+  ROCKET_FILM,
 ];

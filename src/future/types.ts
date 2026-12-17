@@ -18,7 +18,17 @@ export type SceneKey =
   | "videogen"
   | "deepfake"
   | "companion"
-  | "evtol";
+  | "evtol"
+  | "rag"
+  | "battery"
+  | "photonics"
+  | "protein"
+  | "fusion"
+  | "alignment"
+  | "digitalhuman"
+  | "education"
+  | "e2e"
+  | "rocket";
 
 export type Shot = "wide" | "mid" | "macro" | "orbit" | "top" | "drift";
 
