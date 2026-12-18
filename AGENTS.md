@@ -30,3 +30,14 @@ Create polished, cinematic educational videos from a topic. The output should fe
 - Prompts must request concrete subject, spatial layers, movement, state changes, composition, and camera intent.
 - Validate AI output before writing it to `src/generated/storyboard.json`.
 - Do not invent scientific details to satisfy visual complexity. Scientific accuracy takes priority over spectacle.
+
+## 新片质量流程（2026-12-18 起）
+- 新片必须按 `docs/QUALITY.md` 制作。旧 30 集与已有 `output/` 不在其范围内，不要顺手返工。
+- 视觉语言：新片先从 `docs/design-references/README.md` 的 18 套参考里选 **1 个** `--design` id，读对应 `DESIGN.md` 和 `docs/design-references/VIDEO_PLAYBOOK.md`；只借构图/字体/配色规则，不用品牌 logo、wordmark、官方照片或专有字体。一集只用一套。
+- 开新片先用 `npm run new:film -- --slug <slug> --scene <SceneKey> --title "<TITLE>" --zh "<中文名>" --design <id>` 生成骨架（自动注册 index，含 6 章变长时长、callout、声音层与 preset 三色）；再把占位 scene 换成自己的场景。
+- 每章用 `ActDef.frames` 写不同的时长，不再全部固定 440 帧；`act()` 里的字幕与 `callouts` 时间仍按 0–440 的编排坐标填写，引擎会等比缩放。
+- 每集至少用 2 个 `callouts`；必须写 `FilmDef.soundtrack`（可用 `public/audio/` 的原创起步包，`npm run audio:kit` 可重新生成）。
+- 场景沿用现有工具链，但为新片写自己的机位与道具；不要复制另一集只换配色。新片写 `subtitleEnSize: 23`（旧版默认 17.5px）；callout 文案已统一为 label 16px / note 18px。
+- 正式渲染用 `remotion.config.ts` 里的质量预设（PNG 帧 / CRF 14 / bt709）；不要用 `--image-format jpeg` 覆盖。迭代时可加 `REMOTION_DRAFT=1`。
+- 新片交付前必须跑 `npm run qa -- output/<slug>.mp4 --strict`，看 contact sheet，再人工完整看一遍。
+- 已知遗留问题：未完成的 `src/future/scenesRefinedF.tsx` 会让整个 `npm run lint` 失败，与本流程无关；验收新文件时用 `npx eslint <files>` 与过滤后的 `npx tsc --noEmit`。

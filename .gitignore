@@ -9,6 +9,9 @@ out
 # Generated video output
 output/
 
+# Local QA reports / contact sheets
+qa/
+
 # Local source backups (keep them on disk)
 *.backup.tsx
 *-backup.tsx

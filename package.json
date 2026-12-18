@@ -34,7 +34,10 @@
     "build": "remotion bundle",
     "upgrade": "remotion upgrade",
     "lint": "eslint src scripts && tsc",
-    "generate": "node scripts/generate.mjs"
+    "generate": "node scripts/generate.mjs",
+    "qa": "node scripts/qa_video.mjs",
+    "audio:kit": "node scripts/make_audio_kit.mjs",
+    "new:film": "node scripts/new_film.mjs"
   },
   "allowScripts": {
     "esbuild": false

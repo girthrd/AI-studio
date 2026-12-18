@@ -317,17 +317,17 @@ export const FilmCallout: React.FC<{
 }> = ({ x, y, label, note, accent, opacity }) => (
   <div style={{ position: "absolute", left: x, top: y, opacity, fontFamily: FONT_BODY, textShadow: "0 2px 14px rgba(0,0,0,0.9)", pointerEvents: "none" }}>
     <div style={{ width: 52, height: 1.5, background: accent, opacity: 0.75 }} />
-    <div style={{ color: accent, fontSize: 13.5, fontWeight: 500, letterSpacing: 3, marginTop: 10, fontFamily: FONT_CODE, lineHeight: 1.2, textTransform: "uppercase" }}>
+    <div style={{ color: accent, fontSize: 16, fontWeight: 500, letterSpacing: 2.4, marginTop: 10, fontFamily: FONT_CODE, lineHeight: 1.2, textTransform: "uppercase" }}>
       {label}
     </div>
-    <div style={{ color: TEXT_SOFT, fontFamily: FONT_BODY, fontWeight: 400, fontSize: 15, letterSpacing: 1.1, marginTop: 8, maxWidth: 380, lineHeight: 1.6 }}>
+    <div style={{ color: TEXT_SOFT, fontFamily: FONT_BODY, fontWeight: 400, fontSize: 18, letterSpacing: 0.8, marginTop: 8, maxWidth: 420, lineHeight: 1.6 }}>
       {note}
     </div>
   </div>
 );
 
 /** 字幕：中文思源黑体 + 英文 JetBrains Mono，与标题同栅格 */
-export const FilmSubtitles: React.FC<{ zh: string; en: string; opacity: number }> = ({ zh, en, opacity }) => (
+export const FilmSubtitles: React.FC<{ zh: string; en: string; opacity: number; enSize?: number }> = ({ zh, en, opacity, enSize }) => (
   <div
     style={{
       position: "absolute",
@@ -356,7 +356,7 @@ export const FilmSubtitles: React.FC<{ zh: string; en: string; opacity: number }
       style={{
         fontFamily: FONT_CODE,
         fontWeight: 400,
-        fontSize: 17.5,
+        fontSize: enSize ?? 17.5,
         letterSpacing: 1.5,
         lineHeight: 1.45,
         color: TEXT_SUB,

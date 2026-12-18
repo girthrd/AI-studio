@@ -25,6 +25,8 @@ type ActInput = {
   stat: [string, string];
   subs: [string, string, string, string, string, string];
   callouts?: CalloutCue[];
+  /** 可选：本章帧数；不写时沿用旧版 440 帧 */
+  frames?: number;
 };
 
 export const act = (a: ActInput): ActDef => ({
@@ -39,4 +41,5 @@ export const act = (a: ActInput): ActDef => ({
   stat: { value: a.stat[0], note: a.stat[1] },
   callouts: a.callouts,
   subtitles: cues(...a.subs),
+  frames: a.frames,
 });

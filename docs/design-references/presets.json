@@ -1,0 +1,146 @@
+[
+  {
+    "id": "runwayml",
+    "name": "Runway",
+    "doc": "docs/design-references/runwayml/DESIGN.md",
+    "summary": "电影感、影像优先：全屏画面、单一几何无衬线、紧凑片名字体、编辑式留白",
+    "topics": ["videogen", "digitalhuman", "companion"],
+    "palette": { "accent": "#FFFFFF", "accentHot": "#FFFFFF", "accent2": "#7D848E" }
+  },
+  {
+    "id": "apple",
+    "name": "Apple",
+    "doc": "docs/design-references/apple/DESIGN.md",
+    "summary": "产品摄影式克制：单主体居中、明暗交替的整屏段落、唯一蓝色点缀",
+    "topics": ["glasses", "ondevice", "robot", "bci"],
+    "palette": { "accent": "#0066CC", "accentHot": "#2997FF", "accent2": "#F5F5F7" }
+  },
+  {
+    "id": "nvidia",
+    "name": "NVIDIA",
+    "doc": "docs/design-references/nvidia/DESIGN.md",
+    "summary": "工程文档感：密集网格、单绿色强调、2px 直角、等宽小标签",
+    "topics": ["gpu", "hbm", "cooling", "photonics", "battery"],
+    "palette": { "accent": "#76B900", "accentHot": "#BFF230", "accent2": "#5A8D00" }
+  },
+  {
+    "id": "spacex",
+    "name": "SpaceX",
+    "doc": "docs/design-references/spacex/DESIGN.md",
+    "summary": "发射纪录片：纯黑/纯白、全大写窄体、满幅硬件影像、无彩色",
+    "topics": ["rocket", "satellite", "evtol"],
+    "palette": { "accent": "#FFFFFF", "accentHot": "#F0F0FA", "accent2": "#3A3A3F" }
+  },
+  {
+    "id": "tesla",
+    "name": "Tesla",
+    "doc": "docs/design-references/tesla/DESIGN.md",
+    "summary": "极致减法：全屏产品摄影、单一电光蓝、没有装饰阴影",
+    "topics": ["evtol", "robot", "battery", "e2e"],
+    "palette": { "accent": "#3E6AE1", "accentHot": "#FFFFFF", "accent2": "#F4F4F4" }
+  },
+  {
+    "id": "elevenlabs",
+    "name": "ElevenLabs",
+    "doc": "docs/design-references/elevenlabs/DESIGN.md",
+    "summary": "声音的编辑杂志：暖白纸面、轻量衬线、粉彩渐变光球",
+    "topics": ["digitalhuman", "companion", "education"],
+    "palette": { "accent": "#A7E5D3", "accentHot": "#F4C5A8", "accent2": "#C8B8E0" }
+  },
+  {
+    "id": "linear.app",
+    "name": "Linear",
+    "doc": "docs/design-references/linear.app/DESIGN.md",
+    "summary": "深色软件界面：四级表面、薰衣草蓝强调、等宽标签",
+    "topics": ["agent", "vibecode", "rag", "moe", "ondevice"],
+    "palette": { "accent": "#5E6AD2", "accentHot": "#828FFF", "accent2": "#F7F8F8" }
+  },
+  {
+    "id": "anthropic",
+    "name": "Anthropic",
+    "doc": "docs/design-references/anthropic/DESIGN.md",
+    "summary": "研究刊物：象牙纸面、无衬线粗引句接衬线正文、细线分栏",
+    "topics": ["alignment", "education", "protein"],
+    "palette": { "accent": "#E8E6DC", "accentHot": "#FAF9F5", "accent2": "#B0AEA5" }
+  },
+  {
+    "id": "claude",
+    "name": "Claude",
+    "doc": "docs/design-references/claude/DESIGN.md",
+    "summary": "温暖编辑排版：陶土色强调、衬线标题、干净阅读版面",
+    "topics": ["alignment", "companion", "education"],
+    "palette": { "accent": "#CC785C", "accentHot": "#E8A55A", "accent2": "#5DB8A6" }
+  },
+  {
+    "id": "openai",
+    "name": "OpenAI",
+    "doc": "docs/design-references/openai/DESIGN.md",
+    "summary": "研究图书馆：近单色外框、颜色只出现在内容影像中、大留白",
+    "topics": ["attention", "cot", "rag", "agent"],
+    "palette": { "accent": "#FFEA8F", "accentHot": "#FFFFFF", "accent2": "#FF9365" }
+  },
+  {
+    "id": "wired",
+    "name": "Wired",
+    "doc": "docs/design-references/wired/DESIGN.md",
+    "summary": "科技杂志：严格黑白、衬线大标题、发丝线、直角",
+    "topics": ["deepfake", "alignment", "education"],
+    "palette": { "accent": "#057DBC", "accentHot": "#FFFFFF", "accent2": "#757575" }
+  },
+  {
+    "id": "theverge",
+    "name": "The Verge",
+    "doc": "docs/design-references/theverge/DESIGN.md",
+    "summary": "高饱和科技小报：酸性薄荷 + 紫外、超粗展示字、色块卡片",
+    "topics": ["videogen", "digitalhuman", "deepfake", "agent"],
+    "palette": { "accent": "#3CFFD0", "accentHot": "#FFFFFF", "accent2": "#5200FF" }
+  },
+  {
+    "id": "framer",
+    "name": "Framer",
+    "doc": "docs/design-references/framer/DESIGN.md",
+    "summary": "海报式字体：巨大负字距、黑底、渐变聚光卡片",
+    "topics": ["vibecode", "agent", "education"],
+    "palette": { "accent": "#0099FF", "accentHot": "#FFFFFF", "accent2": "#D44DF0" }
+  },
+  {
+    "id": "figma",
+    "name": "Figma",
+    "doc": "docs/design-references/figma/DESIGN.md",
+    "summary": "色块章节：单色外框 + 巨型粉彩色块、胶囊形、等宽眉标",
+    "topics": ["education", "agent", "vibecode"],
+    "palette": { "accent": "#DCEEB1", "accentHot": "#FFFFFF", "accent2": "#C5B0F4" }
+  },
+  {
+    "id": "suno",
+    "name": "Suno",
+    "doc": "docs/design-references/suno/DESIGN.md",
+    "summary": "暗房聆听室：近黑底、暖象牙文字、颗粒 aura、编辑衬线",
+    "topics": ["videogen", "companion", "education"],
+    "palette": { "accent": "#F7F4EF", "accentHot": "#FD429C", "accent2": "#E66121" }
+  },
+  {
+    "id": "oura",
+    "name": "Oura",
+    "doc": "docs/design-references/oura/DESIGN.md",
+    "summary": "健康编辑风：暖纸、衬线 + 无衬线、金/鼠尾草大地色",
+    "topics": ["bci", "protein", "education"],
+    "palette": { "accent": "#2A72DE", "accentHot": "#DDAA61", "accent2": "#849671" }
+  },
+  {
+    "id": "notion",
+    "name": "Notion",
+    "doc": "docs/design-references/notion/DESIGN.md",
+    "summary": "温暖工作台：深蓝 hero、紫色 CTA、粉彩卡片、插画",
+    "topics": ["education", "rag", "vibecode", "agent"],
+    "palette": { "accent": "#5645D4", "accentHot": "#D6B6F6", "accent2": "#FF64C8" }
+  },
+  {
+    "id": "vercel",
+    "name": "Vercel",
+    "doc": "docs/design-references/vercel/DESIGN.md",
+    "summary": "开发者精度：黑白墨色、几何无衬线 + 等宽、网格渐变",
+    "topics": ["vibecode", "ondevice", "agent"],
+    "palette": { "accent": "#0070F3", "accentHot": "#50E3C2", "accent2": "#FF0080" }
+  }
+]
