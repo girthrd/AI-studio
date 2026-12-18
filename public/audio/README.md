@@ -12,6 +12,7 @@ They are intended as a no-license-risk starter sound-design layer for new
 | `impact-low.wav` | 1.50 s | heavy accent / reveal |
 | `riser.wav` | 2.80 s | build before the next chapter |
 | `ui-tick.wav` | 0.16 s | state change / data beat |
+| `pulse-120bpm.wav` | 15.00 s | 15-second 120 BPM electronic pulse for Opus-style motion pieces (kick / snare / hat / bass / arp / riser) |
 
 All files are 48 kHz, 16-bit, stereo PCM WAV.
 

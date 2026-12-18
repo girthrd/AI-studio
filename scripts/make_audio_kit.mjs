@@ -292,6 +292,165 @@ function ambientDrone() {
   return [L, R];
 }
 
+
+/* ------------------------------------------------------------------ */
+/* 6. 15 秒 / 120 BPM 电子脉冲（Opus 5.5 式 motion design 样片用）       */
+/*    2 bars intro → 4 bars full → 2 bar build；共 30 拍 = 15.0s。        */
+/* ------------------------------------------------------------------ */
+function pulse120() {
+  const dur = 15;
+  const n = Math.round(dur * SR);
+  const L = new Float32Array(n);
+  const R = new Float32Array(n);
+  const BEAT = 0.5;
+  const S16 = 0.125;
+
+  const kick = (start, gain) => {
+    const s0 = Math.round(start * SR);
+    const len = Math.round(0.46 * SR);
+    let phase = 0;
+    const rnd = mulberry32(9000 + Math.round(start * 1000));
+    for (let i = 0; i < len; i += 1) {
+      const t = i / SR;
+      const f = 44 + 130 * Math.exp(-t / 0.032);
+      phase += (TAU * f) / SR;
+      const env = Math.min(1, t / 0.0012) * Math.exp(-t / 0.165);
+      const click = (rnd() * 2 - 1) * Math.exp(-t / 0.0025) * 0.32;
+      const v = Math.tanh((Math.sin(phase) * env + click) * 1.6) * gain;
+      if (s0 + i < n) {
+        L[s0 + i] += v;
+        R[s0 + i] += v;
+      }
+    }
+  };
+
+  const hat = (start, gain, pan) => {
+    const s0 = Math.round(start * SR);
+    const len = Math.round(0.13 * SR);
+    const rnd = mulberry32(4200 + Math.round(start * 4000));
+    const [gl, gr] = panGains(pan);
+    let lp = 0;
+    for (let i = 0; i < len; i += 1) {
+      const t = i / SR;
+      const x = rnd() * 2 - 1;
+      lp += 0.42 * (x - lp);
+      const hp = x - lp;
+      const env = Math.min(1, t / 0.0006) * Math.exp(-t / 0.019);
+      const v = hp * env * gain;
+      if (s0 + i < n) {
+        L[s0 + i] += v * gl * 1.25;
+        R[s0 + i] += v * gr * 1.25;
+      }
+    }
+  };
+
+  const snare = (start, gain) => {
+    const s0 = Math.round(start * SR);
+    const len = Math.round(0.32 * SR);
+    const rnd = mulberry32(7300 + Math.round(start * 1000));
+    const bp = new BandPass(0.9, 1500);
+    let phase = 0;
+    for (let i = 0; i < len; i += 1) {
+      const t = i / SR;
+      phase += (TAU * (180 - 26 * t)) / SR;
+      const noise = bp.process(rnd() * 2 - 1);
+      const envN = Math.min(1, t / 0.001) * Math.exp(-t / 0.065);
+      const envT = Math.exp(-t / 0.075) * 0.55;
+      const v = (noise * 0.8 + Math.sin(phase) * 0.45 * envT) * envN * gain;
+      if (s0 + i < n) {
+        L[s0 + i] += v * 0.76;
+        R[s0 + i] += v * 0.76;
+      }
+    }
+  };
+
+  const bass = (start, hz, gain) => {
+    const s0 = Math.round(start * SR);
+    const len = Math.round((BEAT - 0.03) * SR);
+    let phase = 0;
+    for (let i = 0; i < len; i += 1) {
+      const t = i / SR;
+      phase += (TAU * hz) / SR;
+      const env = Math.min(1, t / 0.012) * Math.exp(-t / 0.42) * Math.min(1, (len / SR - t) / 0.03);
+      const s = Math.sin(phase) + 0.36 * Math.sin(phase * 2) + 0.16 * Math.sin(phase * 3);
+      const v = s * env * gain;
+      if (s0 + i < n) {
+        L[s0 + i] += v;
+        R[s0 + i] += v;
+      }
+    }
+  };
+
+  const pluck = (start, hz, gain, pan) => {
+    const s0 = Math.round(start * SR);
+    const len = Math.round(0.17 * SR);
+    const [gl, gr] = panGains(pan);
+    let phase = 0;
+    for (let i = 0; i < len; i += 1) {
+      const t = i / SR;
+      phase += (TAU * hz) / SR;
+      const env = Math.min(1, t / 0.002) * Math.exp(-t / 0.042) * (1 - smooth(t / 0.12));
+      const s = Math.sin(phase) * 0.6 + Math.sin(phase * 2) * 0.22 + Math.sin(phase * 3) * 0.1;
+      const v = s * env * gain;
+      if (s0 + i < n) {
+        L[s0 + i] += v * gl * 0.9;
+        R[s0 + i] += v * gr * 0.9;
+      }
+    }
+  };
+
+  const addRiser = (start, length, gain) => {
+    const s0 = Math.round(start * SR);
+    const len = Math.round(length * SR);
+    const rnd = mulberry32(5555);
+    const bp = new BandPass(1.15, 240);
+    for (let i = 0; i < len; i += 1) {
+      const t = i / SR;
+      const k = i / len;
+      if (i % 64 === 0) bp.set(240 * Math.pow(4800 / 240, k));
+      const env = Math.pow(k, 2.2) * (1 - smooth((t - (length - 0.05)) / 0.05));
+      const v = bp.process(rnd() * 2 - 1) * env * gain;
+      if (s0 + i < n) {
+        L[s0 + i] += v;
+        R[s0 + i] += v;
+      }
+    }
+  };
+
+  // 4-on-the-floor：每拍一下；全片 30 拍 = 15s
+  for (let b = 0; b < 30; b += 1) kick(b * BEAT, b < 4 ? 0.68 : b >= 26 ? 0.62 : 0.8);
+  // 8 分音符的 hat，第 3 个稍作 accent
+  for (let i = 0; i < 60; i += 1) {
+    const off = i % 4;
+    hat(i * 0.25, off === 2 ? 0.2 : 0.11, i % 2 === 0 ? -0.42 : 0.42);
+  }
+  // 2、4 拍 snare（从第 2 小节开始）与最后的小节 build
+  for (let b = 1; b < 30; b += 2) snare(b * BEAT, b < 4 ? 0.4 : 0.62);
+  for (let i = 0; i < 8; i += 1) snare(12 + i * 0.23, 0.18 + i * 0.024);
+  // 低音：C minor，按 4 拍一小节换根音
+  const roots = [65.41, 65.41, 103.83, 116.54];
+  for (let b = 2; b < 30; b += 1) {
+    if (b >= 27) continue;
+    bass(b * BEAT, roots[Math.floor(b / 4) % roots.length], 0.22);
+  }
+  // 16 分音符的 arp，pan 交替；只在第 1 小节之后开始
+  const arp = [261.63, 311.13, 392.0, 466.16, 523.25, 466.16, 392.0, 311.13];
+  for (let i = 16; i < 120; i += 1) {
+    if (i >= 105) break;
+    pluck(i * S16, arp[i % arp.length], 0.055, i % 2 === 0 ? -0.55 : 0.55);
+  }
+  addRiser(12.0, 2.1, 0.12);
+
+  // 最后 0.2s 淡出，避免截断
+  for (let i = 0; i < Math.round(0.2 * SR); i += 1) {
+    const k = i / Math.round(0.2 * SR);
+    L[n - Math.round(0.2 * SR) + i] *= 1 - k;
+    R[n - Math.round(0.2 * SR) + i] *= 1 - k;
+  }
+  peakNormalize([L, R], 0.93);
+  return [L, R];
+}
+
 fs.mkdirSync(OUT, { recursive: true });
 const kit = [
   ["whoosh-soft.wav", whoosh()],
@@ -299,6 +458,7 @@ const kit = [
   ["ui-tick.wav", tick()],
   ["riser.wav", riser()],
   ["ambient-drone.wav", ambientDrone()],
+  ["pulse-120bpm.wav", pulse120()],
 ];
 for (const [name, channels] of kit) {
   writeWav(path.join(OUT, name), channels);
