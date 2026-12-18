@@ -3,6 +3,7 @@
 ## 项目文档
 
 - [新片质量手册](docs/QUALITY.md)：变长章节、声音层、渲染预设、QA 流程
+- [示范片 WORLD MODELS](docs/DEMO_WORLD_MODEL.md)：90 秒 / EP.31 / Framer 设计参考
 - [视频设计参考库](docs/design-references/README.md)：18 套视觉语言（来自 awesome-design-md）与竖屏视频转译规则
 - [项目规则](AGENTS.md)：视觉与工程约束
 - [声音起步包](public/audio/README.md)：程序合成的原创音效

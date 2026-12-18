@@ -9,6 +9,7 @@ import { CompanionScene, DeepfakeScene, EvtolScene, MoeScene, VideoGenScene } fr
 import { BatteryScene, PhotonicsScene, RagScene } from "./scenesRefinedD";
 import { DigitalHumanScene, E2eScene, EducationScene, RocketScene } from "./scenesNextB";
 import { ProteinScene, FusionScene, AlignmentScene } from "./scenesRefinedE";
+import { WorldModelScene } from "./scenesWorldModel";
 
 export const SCENES: Record<SceneKey, React.FC<SceneProps>> = {
   attention: AttentionScene,
@@ -41,4 +42,5 @@ export const SCENES: Record<SceneKey, React.FC<SceneProps>> = {
   education: EducationScene,
   e2e: E2eScene,
   rocket: RocketScene,
+  worldmodel: WorldModelScene,
 };

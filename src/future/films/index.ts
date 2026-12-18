@@ -30,6 +30,7 @@ import { EDUCATION_FILM } from "./education";
 import { E2E_FILM } from "./e2e";
 import { ROCKET_FILM } from "./rocket";
 
+import { WORLD_MODEL_FILM } from "./world-model";
 export const FUTURE_FILMS: FilmDef[] = [
   ATTENTION_FILM,
   DIFFUSION_FILM,
@@ -61,4 +62,5 @@ export const FUTURE_FILMS: FilmDef[] = [
   EDUCATION_FILM,
   E2E_FILM,
   ROCKET_FILM,
+  WORLD_MODEL_FILM,
 ];

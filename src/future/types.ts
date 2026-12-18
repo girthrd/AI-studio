@@ -28,7 +28,8 @@ export type SceneKey =
   | "digitalhuman"
   | "education"
   | "e2e"
-  | "rocket";
+  | "rocket"
+  | "worldmodel";
 
 export type Shot = "wide" | "mid" | "macro" | "orbit" | "top" | "drift";
 

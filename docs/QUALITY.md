@@ -144,6 +144,18 @@ npm run audio:kit
 
 自动检查只能挡住明显问题，**最终仍要看 contact sheet 与完整视频**：节奏是否拖、字幕是否读得完、声音是否对得上画面。
 
+如果 QA 报「响度偏离 -14 LUFS」或 true peak 过高，可做一次只重编码音频的母带（视频流直接 copy）：
+
+```bash
+npx remotion ffmpeg -y -i output/<slug>.mp4 -map 0:v -map 0:a -c:v copy \
+  -af loudnorm=I=-14:TP=-2:LRA=11 -c:a aac -b:a 320k -ar 48000 \
+  -t <秒数> -movflags +faststart /tmp/master.mp4
+cp /tmp/master.mp4 output/<slug>.mp4
+npm run qa -- output/<slug>.mp4 --strict
+```
+
+`WORLD MODELS` 示范片就是这样把 -21.3 LUFS 调到 -15.1 LUFS / -1.79 dBTP 并让 `--strict` 通过的。
+
 ## 5. 新片骨架
 
 ```bash
