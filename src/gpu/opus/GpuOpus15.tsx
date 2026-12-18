@@ -42,7 +42,7 @@ const easeOutBack = (t: number) => {
 
 /* ---------------------------- shared UI ---------------------------- */
 
-const GridBackdrop: React.FC<{ color: string; opacity?: number; cell?: number; shift?: number }> = ({
+export const GridBackdrop: React.FC<{ color: string; opacity?: number; cell?: number; shift?: number }> = ({
   color,
   opacity = 0.08,
   cell = 72,
@@ -59,7 +59,7 @@ const GridBackdrop: React.FC<{ color: string; opacity?: number; cell?: number; s
   />
 );
 
-const Hud: React.FC<{ frame: number; darkText: boolean }> = ({ frame, darkText }) => {
+export const Hud: React.FC<{ frame: number; darkText: boolean; totalSeconds?: number }> = ({ frame, darkText, totalSeconds = 15 }) => {
   const beatIndex = Math.floor(frame / BEAT) % 4;
   const sec = Math.floor(frame / 30);
   const color = darkText ? INK : WHITE;
@@ -91,14 +91,14 @@ const Hud: React.FC<{ frame: number; darkText: boolean }> = ({ frame, darkText }
           <span key={i} style={{ width: 19, height: 4, background: i === beatIndex ? (darkText ? INK : MINT) : dim }} />
         ))}
         <span style={{ marginLeft: 16 }}>
-          {String(sec).padStart(2, "0")} / 15
+          {String(sec).padStart(2, "0")} / {totalSeconds}
         </span>
       </div>
     </div>
   );
 };
 
-const MaskLine: React.FC<{ p: number; children: React.ReactNode; style?: React.CSSProperties; innerStyle?: React.CSSProperties }> = ({
+export const MaskLine: React.FC<{ p: number; children: React.ReactNode; style?: React.CSSProperties; innerStyle?: React.CSSProperties }> = ({
   p,
   children,
   style,
@@ -1144,7 +1144,7 @@ const jumpIn = (local: number) => easeOutCubic(range(local, 28, 44));
 
 /* ---------------------------- composition ---------------------------- */
 
-export const GpuOpus15: React.FC = () => {
+export const GpuOpus15: React.FC<{ withAudio?: boolean; totalSeconds?: number }> = ({ withAudio = true, totalSeconds = 15 }) => {
   const frame = useCurrentFrame();
   const fontsReady = useLithoFonts();
 
@@ -1164,22 +1164,26 @@ export const GpuOpus15: React.FC = () => {
       {section === 4 ? <Hbm frame={frame} /> : null}
       {section === 5 ? <Finale frame={frame} /> : null}
 
-      <Hud frame={frame} darkText={darkText} />
+      <Hud frame={frame} darkText={darkText} totalSeconds={totalSeconds} />
       <Curtain frame={frame} />
 
-      <Audio src={staticFile("audio/pulse-120bpm.wav")} volume={0.62} />
-      <Sequence from={345} durationInFrames={90} layout="none">
-        <Audio src={staticFile("audio/riser.wav")} volume={0.3} />
-      </Sequence>
-      <Sequence from={60} durationInFrames={45} layout="none">
-        <Audio src={staticFile("audio/impact-low.wav")} volume={0.32} />
-      </Sequence>
-      <Sequence from={195} durationInFrames={45} layout="none">
-        <Audio src={staticFile("audio/impact-low.wav")} volume={0.32} />
-      </Sequence>
-      <Sequence from={345} durationInFrames={45} layout="none">
-        <Audio src={staticFile("audio/impact-low.wav")} volume={0.36} />
-      </Sequence>
+      {withAudio ? (
+        <>
+          <Audio src={staticFile("audio/pulse-120bpm.wav")} volume={0.62} />
+          <Sequence from={345} durationInFrames={90} layout="none">
+            <Audio src={staticFile("audio/riser.wav")} volume={0.3} />
+          </Sequence>
+          <Sequence from={60} durationInFrames={45} layout="none">
+            <Audio src={staticFile("audio/impact-low.wav")} volume={0.32} />
+          </Sequence>
+          <Sequence from={195} durationInFrames={45} layout="none">
+            <Audio src={staticFile("audio/impact-low.wav")} volume={0.32} />
+          </Sequence>
+          <Sequence from={345} durationInFrames={45} layout="none">
+            <Audio src={staticFile("audio/impact-low.wav")} volume={0.36} />
+          </Sequence>
+        </>
+      ) : null}
     </AbsoluteFill>
   );
 };

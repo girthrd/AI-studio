@@ -4,6 +4,7 @@
 - 尺寸 / 帧率：1080×1920 / 30fps / 450 帧 = **15.00 秒**
 - 文件：`src/gpu/opus/GpuOpus15.tsx`
 - 成片：`output/gpu-opus15.mp4`
+- 90 秒知识加长版：[`DEMO_GPU_OPUS90.md`](DEMO_GPU_OPUS90.md)（`GpuOpus90` / `output/gpu-opus90.mp4`）
 - 设计参考：**The Verge** — [`design-references/theverge/DESIGN.md`](design-references/theverge/DESIGN.md)
 - 声音：`public/audio/pulse-120bpm.wav`（`scripts/make_audio_kit.mjs` 程序合成；`npm run audio:kit` 重新生成）
 

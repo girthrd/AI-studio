@@ -42,6 +42,7 @@ import {
 import { FUTURE_FPS, TopicFilm, filmDuration } from "./future/Film";
 import { FUTURE_FILMS } from "./future/films";
 import { GPU_OPUS_DURATION, GPU_OPUS_FPS, GpuOpus15 } from "./gpu/opus/GpuOpus15";
+import { GPU_OPUS90_DURATION, GPU_OPUS90_FPS, GpuOpus90 } from "./gpu/opus/GpuOpus90";
 
 const FPS = 30;
 const DURATION = 45 * FPS;
@@ -480,6 +481,14 @@ export const RemotionRoot: React.FC = () => {
         component={GpuOpus15}
         durationInFrames={GPU_OPUS_DURATION}
         fps={GPU_OPUS_FPS}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="GpuOpus90"
+        component={GpuOpus90}
+        durationInFrames={GPU_OPUS90_DURATION}
+        fps={GPU_OPUS90_FPS}
         width={1080}
         height={1920}
       />
