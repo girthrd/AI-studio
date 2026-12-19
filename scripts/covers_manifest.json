@@ -1,0 +1,290 @@
+[
+  {
+    "slug": "attention",
+    "code": "EP.01",
+    "titleZh": "注意力机制",
+    "titleEn": "ATTENTION",
+    "tagline": "让每个词，看见句子里的所有词",
+    "tags": "TRANSFORMER · ATTENTION",
+    "source": "future"
+  },
+  {
+    "slug": "diffusion",
+    "code": "EP.02",
+    "titleZh": "扩散模型",
+    "titleEn": "DIFFUSION",
+    "tagline": "从一团噪声里，一步步雕刻出图像",
+    "tags": "DIFFUSION · GENERATIVE AI",
+    "source": "future"
+  },
+  {
+    "slug": "gpu",
+    "code": "EP.03",
+    "titleZh": "GPU 并行计算",
+    "titleEn": "PARALLEL",
+    "tagline": "上万个核心，同时做同一件事",
+    "tags": "GPU · PARALLEL COMPUTING",
+    "source": "future"
+  },
+  {
+    "slug": "cot",
+    "code": "EP.04",
+    "titleZh": "思维链推理",
+    "titleEn": "CHAIN OF THOUGHT",
+    "tagline": "让模型先想一步，再给出答案",
+    "tags": "LLM · REASONING",
+    "source": "future"
+  },
+  {
+    "slug": "hbm",
+    "code": "EP.05",
+    "titleZh": "高带宽内存",
+    "titleEn": "HBM",
+    "tagline": "把内存堆起来，放到芯片旁边",
+    "tags": "HBM · MEMORY WALL",
+    "source": "future"
+  },
+  {
+    "slug": "quantum",
+    "code": "EP.06",
+    "titleZh": "量子计算",
+    "titleEn": "QUANTUM",
+    "tagline": "用叠加与纠缠，改写计算的边界",
+    "tags": "QUANTUM · QUBITS",
+    "source": "future"
+  },
+  {
+    "slug": "lidar",
+    "code": "EP.07",
+    "titleZh": "激光雷达与自动驾驶",
+    "titleEn": "LIDAR",
+    "tagline": "用一束光，为机器画出三维世界",
+    "tags": "LIDAR · AUTONOMOUS DRIVING",
+    "source": "future"
+  },
+  {
+    "slug": "cooling",
+    "code": "EP.08",
+    "titleZh": "AI 数据中心液冷",
+    "titleEn": "LIQUID COOLING",
+    "tagline": "当芯片热到风冷吹不动",
+    "tags": "DATA CENTER · THERMAL",
+    "source": "future"
+  },
+  {
+    "slug": "bci",
+    "code": "EP.09",
+    "titleZh": "脑机接口",
+    "titleEn": "MIND LINK",
+    "tagline": "把神经信号，翻译成机器语言",
+    "tags": "BCI · NEURAL INTERFACE",
+    "source": "future"
+  },
+  {
+    "slug": "satellite",
+    "code": "EP.10",
+    "titleZh": "低轨卫星互联网",
+    "titleEn": "ORBIT",
+    "tagline": "把基站搬到 550 公里的天上",
+    "tags": "LEO · SATELLITE INTERNET",
+    "source": "future"
+  },
+  {
+    "slug": "agent",
+    "code": "EP.11",
+    "titleZh": "AI 智能体",
+    "titleEn": "AGENT",
+    "tagline": "从会聊天，到会替你干活",
+    "tags": "AGENT · AI WORKFLOW",
+    "source": "future"
+  },
+  {
+    "slug": "vibecode",
+    "code": "EP.12",
+    "titleZh": "说人话写程序",
+    "titleEn": "VIBE CODING",
+    "tagline": "不懂代码，也能把想法变成产品",
+    "tags": "VIBE CODING · AI PROGRAMMING",
+    "source": "future"
+  },
+  {
+    "slug": "robot",
+    "code": "EP.13",
+    "titleZh": "人形机器人",
+    "titleEn": "HUMANOID",
+    "tagline": "AI 长出身体，走进真实世界",
+    "tags": "HUMANOID · EMBODIED AI",
+    "source": "future"
+  },
+  {
+    "slug": "glasses",
+    "code": "EP.14",
+    "titleZh": "AI 眼镜",
+    "titleEn": "AI GLASSES",
+    "tagline": "手机之后，下一个随身入口？",
+    "tags": "AI GLASSES · WEARABLE",
+    "source": "future"
+  },
+  {
+    "slug": "ondevice",
+    "code": "EP.15",
+    "titleZh": "端侧大模型",
+    "titleEn": "ON-DEVICE",
+    "tagline": "不联网，手机也能跑 AI",
+    "tags": "ON-DEVICE AI · PRIVACY",
+    "source": "future"
+  },
+  {
+    "slug": "moe",
+    "code": "EP.16",
+    "titleZh": "混合专家大模型",
+    "titleEn": "MoE",
+    "tagline": "参数很大，每次只叫醒一小部分",
+    "tags": "MoE · OPEN MODELS",
+    "source": "future"
+  },
+  {
+    "slug": "videogen",
+    "code": "EP.17",
+    "titleZh": "AI 视频生成",
+    "titleEn": "AI VIDEO",
+    "tagline": "打一行字，生成一段电影",
+    "tags": "AI VIDEO · GENERATION",
+    "source": "future"
+  },
+  {
+    "slug": "deepfake",
+    "code": "EP.18",
+    "titleZh": "AI 换脸与防骗",
+    "titleEn": "DEEPFAKE",
+    "tagline": "眼见不再为实，先学会这几招",
+    "tags": "DEEPFAKE · AI SAFETY",
+    "source": "future"
+  },
+  {
+    "slug": "companion",
+    "code": "EP.19",
+    "titleZh": "AI 陪伴",
+    "titleEn": "AI COMPANION",
+    "tagline": "情绪价值，正在成为一门大生意",
+    "tags": "AI COMPANION · EMOTION",
+    "source": "future"
+  },
+  {
+    "slug": "evtol",
+    "code": "EP.20",
+    "titleZh": "低空经济飞行汽车",
+    "titleEn": "EVTOL",
+    "tagline": "打「飞的」上班，还有多远",
+    "tags": "LOW-ALTITUDE · EVTOL",
+    "source": "future"
+  },
+  {
+    "slug": "rag",
+    "code": "EP.21",
+    "titleZh": "检索增强生成",
+    "titleEn": "RAG",
+    "tagline": "让 AI 开卷考试，不再张口就编",
+    "tags": "RAG · VECTOR SEARCH",
+    "source": "future"
+  },
+  {
+    "slug": "battery",
+    "code": "EP.22",
+    "titleZh": "固态电池",
+    "titleEn": "SOLID-STATE",
+    "tagline": "更安全、更能充的下一代电池",
+    "tags": "SOLID-STATE · ENERGY",
+    "source": "future"
+  },
+  {
+    "slug": "photonics",
+    "code": "EP.23",
+    "titleZh": "硅光互连",
+    "titleEn": "PHOTONICS",
+    "tagline": "AI 集群的瓶颈，要用光来打通",
+    "tags": "SILICON PHOTONICS · CPO",
+    "source": "future"
+  },
+  {
+    "slug": "protein",
+    "code": "EP.24",
+    "titleZh": "AI 科学家",
+    "titleEn": "AI FOR SCIENCE",
+    "tagline": "从预测蛋白质到设计新药",
+    "tags": "AI FOR SCIENCE · PROTEIN",
+    "source": "future"
+  },
+  {
+    "slug": "fusion",
+    "code": "EP.25",
+    "titleZh": "可控核聚变",
+    "titleEn": "FUSION",
+    "tagline": "人造太阳，为什么值得等",
+    "tags": "FUSION · CLEAN ENERGY",
+    "source": "future"
+  },
+  {
+    "slug": "alignment",
+    "code": "EP.26",
+    "titleZh": "AI 对齐",
+    "titleEn": "ALIGNMENT",
+    "tagline": "越强大的 AI，越需要对齐",
+    "tags": "AI SAFETY · ALIGNMENT",
+    "source": "future"
+  },
+  {
+    "slug": "digitalhuman",
+    "code": "EP.27",
+    "titleZh": "AI 数字人",
+    "titleEn": "DIGITAL HUMAN",
+    "tagline": "直播间里，虚拟主播正在上岗",
+    "tags": "DIGITAL HUMAN · LIVE STREAM",
+    "source": "future"
+  },
+  {
+    "slug": "education",
+    "code": "EP.28",
+    "titleZh": "AI 教育",
+    "titleEn": "AI EDUCATION",
+    "tagline": "每个孩子，都有一位超级家教",
+    "tags": "AI EDUCATION · TUTOR",
+    "source": "future"
+  },
+  {
+    "slug": "e2e",
+    "code": "EP.29",
+    "titleZh": "端到端智驾",
+    "titleEn": "END-TO-END",
+    "tagline": "从看见到操控，一个模型直接搞定",
+    "tags": "END-TO-END · AUTONOMOUS DRIVING",
+    "source": "future"
+  },
+  {
+    "slug": "rocket",
+    "code": "EP.30",
+    "titleZh": "可回收火箭",
+    "titleEn": "REUSABLE ROCKET",
+    "tagline": "把太空运费打下来",
+    "tags": "REUSABILITY · NEW SPACE",
+    "source": "future"
+  },
+  {
+    "slug": "world-model",
+    "code": "EP.31",
+    "titleZh": "世界模型",
+    "titleEn": "WORLD MODELS",
+    "tagline": "AI 不只会回答，它开始推演世界的下一秒",
+    "tags": "WORLD MODELS · AI",
+    "source": "future"
+  },
+  {
+    "slug": "gpu-the-engine",
+    "code": "SP.01",
+    "titleZh": "GPU 算力引擎",
+    "titleEn": "THE ENGINE",
+    "tagline": "从画好一个三角形，到训练整个 AI",
+    "tags": "GPU · THE ENGINE",
+    "source": "special"
+  }
+]

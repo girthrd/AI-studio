@@ -37,7 +37,8 @@
     "generate": "node scripts/generate.mjs",
     "qa": "node scripts/qa_video.mjs",
     "audio:kit": "node scripts/make_audio_kit.mjs",
-    "new:film": "node scripts/new_film.mjs"
+    "new:film": "node scripts/new_film.mjs",
+    "covers": "node scripts/make_covers.mjs"
   },
   "allowScripts": {
     "esbuild": false

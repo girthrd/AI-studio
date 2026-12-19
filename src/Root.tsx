@@ -43,6 +43,7 @@ import { FUTURE_FPS, TopicFilm, filmDuration } from "./future/Film";
 import { FUTURE_FILMS } from "./future/films";
 import { GPU_OPUS_DURATION, GPU_OPUS_FPS, GpuOpus15 } from "./gpu/opus/GpuOpus15";
 import { GPU_OPUS90_DURATION, GPU_OPUS90_FPS, GpuOpus90 } from "./gpu/opus/GpuOpus90";
+import { VibeCover } from "./covers/VibeCover";
 
 const FPS = 30;
 const DURATION = 45 * FPS;
@@ -491,6 +492,22 @@ export const RemotionRoot: React.FC = () => {
         fps={GPU_OPUS90_FPS}
         width={1080}
         height={1920}
+      />
+      <Composition
+        id="VibeCover"
+        component={VibeCover}
+        durationInFrames={1}
+        fps={30}
+        width={1080}
+        height={1920}
+        defaultProps={{
+          code: "EP.01",
+          slug: "attention",
+          titleZh: "注意力机制",
+          titleEn: "ATTENTION",
+          tagline: "让每个词，看见句子里的所有词",
+          tags: "TRANSFORMER · ATTENTION",
+        }}
       />
       {FUTURE_FILMS.map((film) => (
         <Composition
